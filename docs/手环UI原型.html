@@ -1,0 +1,144 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>小米手环9 · Muse UI 原型</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body{background:#0a0a0a;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px}
+.hint{color:#777;font-size:13px;text-align:center;line-height:1.7}
+.stage{width:192px;height:490px;transform:scale(1.9);transform-origin:center;margin:220px 0}
+.watch{width:192px;height:490px;background:#000;border:5px solid #262626;border-radius:96px;overflow:hidden;position:relative;color:#fff}
+:root{--acc:#ff6688;--card:#1c1c1e;--mut:#98989f}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:40px 16px 36px}
+.screen.on{display:flex}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none;padding:4px 0 14px}.scroll::-webkit-scrollbar{display:none}
+/* 主聊天：小头像贴顶部圆角，名字叠头像下沿，状态时替换名字 */
+#s-chat{padding-top:30px}
+.head{text-align:center;padding-bottom:13px;border-bottom:1px solid #1f1f1f}
+.ava-wrap{position:relative;width:46px;margin:0 auto;cursor:pointer}
+.ava{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#ffb3c2,#ff6688 60%,#7a2b3d);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;position:relative}
+.dot{position:absolute;right:-1px;bottom:10px;width:11px;height:11px;border-radius:50%;background:#30d158;border:2px solid #000;z-index:2}
+.headtag{position:absolute;left:50%;transform:translateX(-50%);bottom:-8px;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:11px;font-weight:600;line-height:1.5;padding:0 8px;border-radius:999px;white-space:nowrap;z-index:3}
+.headtag.st-on{color:#ffd60a}
+.msgs{flex:1;overflow-y:auto;padding:10px 0 16px;scrollbar-width:none}.msgs::-webkit-scrollbar{display:none}
+.m{max-width:92%;padding:9px 11px;border-radius:16px;font-size:15px;line-height:1.5;margin-bottom:10px;word-break:break-word}
+.me{background:var(--acc);margin-left:auto;border-bottom-right-radius:5px}
+.ai{background:var(--card);border-bottom-left-radius:5px}
+.link{color:#64d2ff}
+.phcard{background:#242426;border:1px solid #38383a;border-radius:14px;padding:10px 11px;font-size:14px;margin-bottom:10px;display:flex;gap:8px;align-items:center;cursor:pointer}
+.phcard svg{font-size:18px;color:var(--acc)}
+.opts{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.opts button{background:#000;border:1.5px solid var(--acc);color:#fff;border-radius:999px;padding:12px;font-size:15px;cursor:pointer}
+.input{display:flex;align-items:center;background:#1c1c1e;border-radius:999px;padding:10px 8px 10px 14px;font-size:14px;color:var(--mut);cursor:pointer}
+.send{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+/* 通用页 */
+.ptitle{text-align:center;font-size:17px;font-weight:700;margin-bottom:14px;position:relative}
+.back{position:absolute;left:0;top:-6px;background:var(--card);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.item{display:flex;align-items:center;gap:11px;background:var(--card);border-radius:16px;padding:13px 12px;margin-bottom:9px;font-size:16px;cursor:pointer;border:0;width:100%;color:#fff;text-align:left}
+.item svg{font-size:20px;color:var(--acc)}
+.item small{display:block;color:var(--mut);font-size:12px;margin-top:3px;line-height:1.45}
+.btn{width:100%;border-radius:999px;padding:12px;font-size:16px;border:0;cursor:pointer;margin-bottom:9px}
+.pri{background:var(--acc);color:#fff}.sec{background:var(--card);color:#eee}.danger{background:#33120f;color:#ff6961}
+.big{font-size:40px;font-weight:800;text-align:center;margin:14px 0 4px}
+.center{text-align:center;color:var(--mut);font-size:13px}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:9px 2px;border-bottom:1px solid #1f1f1f}.kv span{color:var(--mut)}
+.bar{height:9px;background:#2c2c2e;border-radius:99px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:var(--acc)}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:4px;margin:6px 0 16px}
+.seg button{flex:1;background:none;border:0;color:var(--mut);font-size:14px;padding:12px 0;border-radius:999px;cursor:pointer}
+.seg button.on{background:#3a3a3c;color:#fff}
+.dots{display:flex;justify-content:space-between;padding:8px 2px 18px}
+.dots i{width:28px;height:28px;flex:none;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.dots i.on{border-color:#fff}
+.lbl{font-size:13px;color:var(--mut)}
+pre{font-size:12px;line-height:1.6;white-space:pre-wrap;color:#c8f5c8}
+.cand{display:flex;gap:14px;font-size:16px;padding:10px 2px;border-top:1px solid #222}
+.krow{display:flex;gap:4px;margin-bottom:4px}
+.krow button{flex:1;background:#27272a;color:#fff;border:0;border-radius:8px;padding:14px 0;font-size:14px;cursor:pointer}
+.txt{font-size:15px;line-height:1.55}
+</style></head><body>
+<div class="stage"><div class="watch" id="watch"></div></div>
+<div class="hint">小米手环 9 · 192×490 原尺寸设计，放大显示方便操作<br>在手环上左滑进侧边栏 · 右滑返回 · 上下滑动滚动</div>
+<script>
+const pages={
+chat:{html:`
+ <div class="head"><div class="ava-wrap" onclick="toggleHead()" title="点头像切换名字/思考中"><div class="ava">ユ</div><div class="dot"></div><div class="headtag" id="headtag">千石ユノ</div></div></div>
+ <div class="msgs" id="msgs">
+  <div class="m me">帮我看看 MC 服务器还活着吗</div>
+  <div class="m ai">活着。N3060 在线，19132 正常监听。详情在 <span class="link">共同看板</span> 里。</div>
+  <div class="phcard" onclick="go('code')"><i class="ph-bold ph-code"></i>代码 · 24 行</div>
+  <div class="phcard" onclick="this.innerHTML='<i class=&quot;ph-bold ph-image&quot;></i>加载中…等手机传图'"><i class="ph-bold ph-image"></i>图片</div>
+  <div class="phcard" onclick="alert('请在手机端查看')"><i class="ph-bold ph-squares-four"></i>卡片</div>
+  <div class="opts"><button onclick="pick(this)">开服</button><button onclick="pick(this)">先不开</button></div>
+ </div>
+ <div class="input" onclick="go('kb')">发消息…<div class="send"><i class="ph-bold ph-arrow-up"></i></div></div>`},
+side:{html:`<div class="ptitle">千石ユノ</div><div class="scroll">
+ ${[['ph-chat-circle','主聊天','chat'],['ph-chats','旁聊','chat'],['ph-newspaper','动态','feed'],['ph-target','目标 / 待办','goals'],['ph-squares-four','空间','space'],['ph-images','资源库','lib'],['ph-gear','设置','set'],['ph-power','退出','chat']].map(x=>`<button class="item" onclick="go('${x[2]}')"><i class="ph-bold ${x[0]}"></i>${x[1]}</button>`).join('')}
+ </div>`},
+feed:{html:`<div class="ptitle"><button class="back" onclick="go('side')"><i class="ph-bold ph-caret-left"></i></button>动态</div>
+ <div class="scroll">
+  <div class="item" style="display:block;text-align:center">ESP32 语音板零件清单<small>开发板不带麦克风，还差 INMP441、MAX98357A 和喇叭。</small></div>
+  <button class="btn pri" onclick="go('chat')">讨论</button>
+  <div class="item" style="display:block;text-align:center">手环客户端规划齐了<small>文档包、空间规范、开发环境三条线完成。</small></div>
+  <button class="btn pri" onclick="go('chat')">讨论</button></div>`},
+goals:{html:`<div class="ptitle"><button class="back" onclick="go('side')"><i class="ph-bold ph-caret-left"></i></button>目标</div>
+ <div class="scroll">${[['小米手环 Muse','阶段 0 基础验证待开始'],['每日签到','HoYoLAB 三款 + 九站'],['MC 服务器','回档后背包待确认']].map((g,i)=>`<button class="item" style="display:block" onclick="exp(${i})">${g[0]}<small>${g[1]}</small><small class="det" style="display:none;color:#ddd">只读查看，展开显示完整说明，不在手环上改。</small></button>`).join('')}</div>`},
+space:{html:`<div class="ptitle"><button class="back" onclick="go('side')"><i class="ph-bold ph-caret-left"></i></button>MC 看板</div>
+ <div class="scroll"><div class="big" style="color:#30d158">在线</div><div class="center">N3060 · 19132</div>
+ <div style="margin-top:16px"><div class="kv"><span>世界</span><b>我的世界 (5)</b></div>
+ <div class="kv"><span>玩家</span><b>HLcx1302</b></div>
+ <div class="kv"><span>C 盘剩余</span><b>1.75 GB</b></div></div>
+ <div class="lbl" style="margin-top:14px">CPU</div><div class="bar"><i style="width:72%"></i></div>
+ <button class="btn sec" onclick="alert('已请求刷新')">刷新状态</button>
+ <button class="btn sec" onclick="go('chat')">去聊天里问</button></div>`},
+lib:{html:`<div class="ptitle"><button class="back" onclick="go('side')"><i class="ph-bold ph-caret-left"></i></button>资源库</div>
+ <div class="scroll">
+  <div class="phcard" onclick="this.innerHTML='<i class=&quot;ph-bold ph-image&quot;></i>低清图加载中…'"><i class="ph-bold ph-image"></i>YUNO 海报</div>
+  <button class="item" style="display:block">开发总文档.md<small>Markdown · 手环可看</small></button>
+  <button class="item" style="display:block">讨论原话存档.md<small>Markdown · 手环可看</small></button></div>`},
+approve:{html:`<div class="center" style="font-size:14px"><i class="ph-bold ph-warning" style="color:#ffd60a"></i> 需要批准</div>
+ <div class="big" style="font-size:26px">运行命令</div>
+ <div class="phcard" style="cursor:default;display:block">ssh 手机服务器<br>重启 dsh 服务</div>
+ <p class="txt" style="color:var(--mut);font-size:13px">批准到达时强震，普通消息不震。任一端处理后其他端消失，超时默认拒绝。</p>
+ <div style="margin-top:auto;padding:0 6px 6px">
+ <button class="btn pri" onclick="go('chat')">仅这次允许</button>
+ <button class="btn sec" onclick="go('chat')">始终允许</button>
+ <button class="btn danger" onclick="go('chat')">拒绝</button></div>`},
+set:{html:`<div class="ptitle"><button class="back" onclick="go('side')"><i class="ph-bold ph-caret-left"></i></button>设置</div>
+ <div class="scroll"><div class="lbl">字号</div>
+ <div class="seg"><button onclick="seg(this)">小</button><button class="on" onclick="seg(this)">中</button><button onclick="seg(this)">大</button></div>
+ <div class="lbl">批准震动</div>
+ <div class="seg"><button onclick="seg(this)">轻震</button><button class="on" onclick="seg(this)">重震</button></div>
+ <div class="lbl">主题色</div>
+ <div class="dots">${['#ff6688','#0a84ff','#30d158','#bf5af2','#ff9f0a'].map((c,i)=>`<i style="background:${c}" class="${i==0?'on':''}" onclick="theme(this,'${c}')"></i>`).join('')}</div>
+ <button class="item" style="display:block">连接诊断<small>手机已连接 · 约 20KB/s</small></button></div>`},
+code:{html:`<div class="ptitle"><button class="back" onclick="go('chat')"><i class="ph-bold ph-x"></i></button>代码</div>
+ <div class="scroll"><pre>func main() {
+  srv := NewServer()
+  srv.Handle("/chat", chat)
+  srv.Handle("/approve", ok)
+  log.Fatal(srv.Listen())
+}</pre></div>`},
+kb:{html:`<div class="m me" style="align-self:flex-end">nihao</div>
+ <div style="flex:1"></div>
+ <div class="cand"><b>你好</b><span>拟好</span><span>尼号</span></div>
+ ${['qwertyuiop','asdfghjkl','zxcvbnm'].map(r=>`<div class="krow">${[...r].map(k=>`<button>${k}</button>`).join('')}</div>`).join('')}
+ <div class="krow"><button style="flex:2.4">空格</button><button onclick="go('chat')" style="background:var(--acc)">发送</button></div>`}
+};
+const watch=document.getElementById('watch');let cur='chat';
+for(const[k,p]of Object.entries(pages)){const d=document.createElement('div');d.className='screen';d.id='s-'+k;d.innerHTML=p.html;watch.appendChild(d);}
+function go(k){cur=k;document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));document.getElementById('s-'+k).classList.add('on');}
+function pick(b){b.parentNode.outerHTML='<div class="m me">'+b.textContent+'</div>';}
+function exp(i){const d=document.querySelectorAll('.det')[i];d.style.display=d.style.display=='none'?'block':'none';}
+function seg(b){[...b.parentNode.children].forEach(e=>e.classList.remove('on'));b.classList.add('on');}
+function theme(el,c){document.documentElement.style.setProperty('--acc',c);[...el.parentNode.children].forEach(e=>e.classList.remove('on'));el.classList.add('on');}
+let sx=0,sy=0;
+watch.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;});
+watch.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx<0)go('side');else go(cur=='side'?'chat':'side');}});
+const ICONS={"chat-circle": "M128,20A108,108,0,0,0,31.85,177.23L21,209.66A20,20,0,0,0,46.34,235l32.43-10.81A108,108,0,1,0,128,20Zm0,192a84,84,0,0,1-42.06-11.27,12,12,0,0,0-6-1.62,12.1,12.1,0,0,0-3.8.62l-29.79,9.93,9.93-29.79a12,12,0,0,0-1-9.81A84,84,0,1,1,128,212Z", "chats": "M216,76H188V48a20,20,0,0,0-20-20H40A20,20,0,0,0,20,48V176a12,12,0,0,0,19.54,9.33l28.46-23V184a20,20,0,0,0,20,20h92.17l36.29,29.33A12,12,0,0,0,236,224V96A20,20,0,0,0,216,76ZM44,150.87V52H164v80H71.58A12,12,0,0,0,64,134.67Zm168,48-20-16.2a12,12,0,0,0-7.54-2.67H92V156h76a20,20,0,0,0,20-20V100h24Z", "newspaper": "M92,108a12,12,0,0,1,12-12h72a12,12,0,0,1,0,24H104A12,12,0,0,1,92,108Zm12,52h72a12,12,0,0,0,0-24H104a12,12,0,0,0,0,24ZM236,64V184a28,28,0,0,1-28,28H36A32,32,0,0,1,4,180V88a12,12,0,0,1,24,0v92a8,8,0,0,0,16,0V64A20,20,0,0,1,64,44H216A20,20,0,0,1,236,64Zm-24,4H68V180a32,32,0,0,1-1,8H208a4,4,0,0,0,4-4Z", "target": "M229.26,90.4a108,108,0,0,1-177.63,114A108,108,0,0,1,195.41,43.63l20.1-20.11a12,12,0,0,1,17,17l-96,96a12,12,0,1,1-17-17l24-24a36,36,0,1,0,19.76,39.65,12,12,0,0,1,23.53,4.74,60,60,0,1,1-25.73-62L178.3,60.74a84,84,0,1,0,28.46,38,12,12,0,1,1,22.5-8.35Z", "squares-four": "M100,36H56A20,20,0,0,0,36,56v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V56A20,20,0,0,0,100,36ZM96,96H60V60H96ZM200,36H156a20,20,0,0,0-20,20v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V56A20,20,0,0,0,200,36Zm-4,60H160V60h36Zm-96,40H56a20,20,0,0,0-20,20v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V156A20,20,0,0,0,100,136Zm-4,60H60V160H96Zm104-60H156a20,20,0,0,0-20,20v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V156A20,20,0,0,0,200,136Zm-4,60H160V160h36Z", "images": "M160,88a16,16,0,1,1,16,16A16,16,0,0,1,160,88Zm76-32V160a20,20,0,0,1-20,20H204v20a20,20,0,0,1-20,20H40a20,20,0,0,1-20-20V88A20,20,0,0,1,40,68H60V56A20,20,0,0,1,80,36H216A20,20,0,0,1,236,56ZM180,180H80a20,20,0,0,1-20-20V92H44V196H180Zm-21.66-24L124,121.66,89.66,156ZM212,60H84v67.72l25.86-25.86a20,20,0,0,1,28.28,0L192.28,156H212Z", "gear": "M128,76a52,52,0,1,0,52,52A52.06,52.06,0,0,0,128,76Zm0,80a28,28,0,1,1,28-28A28,28,0,0,1,128,156Zm92-27.21v-1.58l14-17.51a12,12,0,0,0,2.23-10.59A111.75,111.75,0,0,0,225,71.89,12,12,0,0,0,215.89,66L193.61,63.5l-1.11-1.11L190,40.1A12,12,0,0,0,184.11,31a111.67,111.67,0,0,0-27.23-11.27A12,12,0,0,0,146.3,22L128.79,36h-1.58L109.7,22a12,12,0,0,0-10.59-2.23A111.75,111.75,0,0,0,71.89,31.05,12,12,0,0,0,66,40.11L63.5,62.39,62.39,63.5,40.1,66A12,12,0,0,0,31,71.89,111.67,111.67,0,0,0,19.77,99.12,12,12,0,0,0,22,109.7l14,17.51v1.58L22,146.3a12,12,0,0,0-2.23,10.59,111.75,111.75,0,0,0,11.29,27.22A12,12,0,0,0,40.11,190l22.28,2.48,1.11,1.11L66,215.9A12,12,0,0,0,71.89,225a111.67,111.67,0,0,0,27.23,11.27A12,12,0,0,0,109.7,234l17.51-14h1.58l17.51,14a12,12,0,0,0,10.59,2.23A111.75,111.75,0,0,0,184.11,225a12,12,0,0,0,5.91-9.06l2.48-22.28,1.11-1.11L215.9,190a12,12,0,0,0,9.06-5.91,111.67,111.67,0,0,0,11.27-27.23A12,12,0,0,0,234,146.3Zm-24.12-4.89a70.1,70.1,0,0,1,0,8.2,12,12,0,0,0,2.61,8.22l12.84,16.05A86.47,86.47,0,0,1,207,166.86l-20.43,2.27a12,12,0,0,0-7.65,4,69,69,0,0,1-5.8,5.8,12,12,0,0,0-4,7.65L166.86,207a86.47,86.47,0,0,1-10.49,4.35l-16.05-12.85a12,12,0,0,0-7.5-2.62c-.24,0-.48,0-.72,0a70.1,70.1,0,0,1-8.2,0,12.06,12.06,0,0,0-8.22,2.6L99.63,211.33A86.47,86.47,0,0,1,89.14,207l-2.27-20.43a12,12,0,0,0-4-7.65,69,69,0,0,1-5.8-5.8,12,12,0,0,0-7.65-4L49,166.86a86.47,86.47,0,0,1-4.35-10.49l12.84-16.05a12,12,0,0,0,2.61-8.22,70.1,70.1,0,0,1,0-8.2,12,12,0,0,0-2.61-8.22L44.67,99.63A86.47,86.47,0,0,1,49,89.14l20.43-2.27a12,12,0,0,0,7.65-4,69,69,0,0,1,5.8-5.8,12,12,0,0,0,4-7.65L89.14,49a86.47,86.47,0,0,1,10.49-4.35l16.05,12.85a12.06,12.06,0,0,0,8.22,2.6,70.1,70.1,0,0,1,8.2,0,12,12,0,0,0,8.22-2.6l16.05-12.85A86.47,86.47,0,0,1,166.86,49l2.27,20.43a12,12,0,0,0,4,7.65,69,69,0,0,1,5.8,5.8,12,12,0,0,0,7.65,4L207,89.14a86.47,86.47,0,0,1,4.35,10.49l-12.84,16.05A12,12,0,0,0,195.88,123.9Z", "power": "M116,128V48a12,12,0,0,1,24,0v80a12,12,0,0,1-24,0Zm66.55-82a12,12,0,0,0-13.1,20.1C191.41,80.37,204,103,204,128a76,76,0,0,1-152,0c0-25,12.59-47.63,34.55-61.95A12,12,0,0,0,73.45,46C44.56,64.78,28,94.69,28,128a100,100,0,0,0,200,0C228,94.69,211.44,64.78,182.55,46Z", "caret-left": "M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z", "x": "M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z", "code": "M71.68,97.22,34.74,128l36.94,30.78a12,12,0,1,1-15.36,18.44l-48-40a12,12,0,0,1,0-18.44l48-40A12,12,0,0,1,71.68,97.22Zm176,21.56-48-40a12,12,0,1,0-15.36,18.44L221.26,128l-36.94,30.78a12,12,0,1,0,15.36,18.44l48-40a12,12,0,0,0,0-18.44ZM164.1,28.72a12,12,0,0,0-15.38,7.18l-64,176a12,12,0,0,0,7.18,15.37A11.79,11.79,0,0,0,96,228a12,12,0,0,0,11.28-7.9l64-176A12,12,0,0,0,164.1,28.72Z", "image": "M144,96a16,16,0,1,1,16,16A16,16,0,0,1,144,96Zm92-40V200a20,20,0,0,1-20,20H40a20,20,0,0,1-20-20V56A20,20,0,0,1,40,36H216A20,20,0,0,1,236,56ZM44,60v79.72l33.86-33.86a20,20,0,0,1,28.28,0L147.31,147l17.18-17.17a20,20,0,0,1,28.28,0L212,149.09V60Zm0,136H162.34L92,125.66l-48,48Zm168,0V183l-33.37-33.37L164.28,164l32,32Z", "warning": "M240.26,186.1,152.81,34.23h0a28.74,28.74,0,0,0-49.62,0L15.74,186.1a27.45,27.45,0,0,0,0,27.71A28.31,28.31,0,0,0,40.55,228h174.9a28.31,28.31,0,0,0,24.79-14.19A27.45,27.45,0,0,0,240.26,186.1Zm-20.8,15.7a4.46,4.46,0,0,1-4,2.2H40.55a4.46,4.46,0,0,1-4-2.2,3.56,3.56,0,0,1,0-3.73L124,46.2a4.77,4.77,0,0,1,8,0l87.44,151.87A3.56,3.56,0,0,1,219.46,201.8ZM116,136V104a12,12,0,0,1,24,0v32a12,12,0,0,1-24,0Zm28,40a16,16,0,1,1-16-16A16,16,0,0,1,144,176Z", "arrow-up": "M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z"};
+document.querySelectorAll('i[class*=ph-]').forEach(el=>{const n=[...el.classList].find(c=>c.startsWith('ph-')&&c!='ph-bold').slice(3);if(ICONS[n])el.outerHTML='<svg viewBox="0 0 256 256" fill="currentColor" style="width:1em;height:1em;flex:none"><path d="'+ICONS[n]+'"/></svg>';});
+let thinking=false;
+function setHead(on){thinking=on;const t=document.getElementById('headtag');t.textContent=on?'思考中':'千石ユノ';t.classList.toggle('st-on',on);}
+function toggleHead(){setHead(!thinking);}
+const h=location.hash.slice(1);
+if(h=='chat-thinking'){go('chat');setHead(true);}else go(pages[h]?h:'chat');
+</script></body></html>

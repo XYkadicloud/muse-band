@@ -1,0 +1,17 @@
+node_modules/
+__pycache__/
+*.pyc
+.gradle/
+build/
+dist/
+*.rpk
+*.apk
+*.aab
+*.keystore
+*.jks
+local.properties
+.env
+*.log
+.DS_Store
+.idea/
+.vscode/
