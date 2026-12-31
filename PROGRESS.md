@@ -35,3 +35,9 @@
 - 包名临时统一 `com.museband.app`（两端一致；定版后再一次性改）；签名一致性待真机阶段处理（调试包签名不同会静默不通，已记录）。
 - 真实手机互联（interconnect 真链路、通知拉起、震动、真机内存/字体、xms-wearable-lib 真机行为）无法在容器验收，最终交付单独标注。
 - Vela 模拟器镜像源在容器不可达；UI 以浏览器预览截图 + Vela 本地构建/rpk 核对验收，真机圆角/性能标注待真机复验。
+
+## 断点（2027-01-01 00:46 UTC+8 监控记录）
+
+- 主会话与三个并行子代理（Vela UI / Python 后端协议 / Android 同步器）均因 429 usage exceeds frequency limit 停止；提示额度于 2027-01-01 22:33 UTC+8 恢复。恢复后从本断点续跑，不要重做已完成部分。
+- 已落盘未提交成果（本次检查点一并提交）：`protocol/PROTOCOL.md`（441 行）、`protocol/vectors/generate.mjs`（378 行）、`tools/test_preview.cjs`（83 行），写入时间约 2027-01-01 00:02–00:03 UTC+8，内容完整性待续跑时核对。
+- 此前最新提交：2349556（README/图标说明/Vela 与测试 CI 工作流）；UI 预览 26 场景截图自查已完成。
