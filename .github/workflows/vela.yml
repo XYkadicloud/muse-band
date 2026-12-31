@@ -1,0 +1,68 @@
+name: build-vela-rpk
+
+on:
+  push:
+    paths:
+      - 'band/src/**'
+      - 'band/package.json'
+      - 'band/package-lock.json'
+      - '.github/workflows/vela.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: band
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install toolchain
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Build normal rpk
+        run: |
+          rm -rf dist
+          npx aiot build
+          test -n "$(ls dist/*.rpk 2>/dev/null)" || { echo "normal build produced no rpk"; exit 1; }
+          cp dist/*.rpk ../muse-band-normal.rpk
+
+      - name: Build JSC rpk
+        run: |
+          rm -rf dist
+          npx aiot build --enable-jsc
+          test -n "$(ls dist/*.rpk 2>/dev/null)" || { echo "jsc build produced no rpk"; exit 1; }
+          cp dist/*.rpk ../muse-band-jsc.rpk
+
+      - name: Verify and summarize artifacts
+        run: |
+          ls -l ../muse-band-*.rpk
+          sha256sum ../muse-band-*.rpk
+          python3 - <<'PY'
+          import zipfile, glob, json
+          for p in sorted(glob.glob('../muse-band-*.rpk')):
+              with zipfile.ZipFile(p) as z:
+                  names = z.namelist()
+                  print(p, len(names), 'entries')
+                  m = json.loads(z.read('manifest.json'))
+                  print('  package=', m.get('package'), 'version=', m.get('versionName'), 'icon=', m.get('icon'))
+                  assert 'pages/index/index.js' in names or 'pages/index/index.jsc' in names
+                  assert any(n.startswith('components/InputMethod/') for n in names)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vela-rpk
+          path: |
+            muse-band-normal.rpk
+            muse-band-jsc.rpk

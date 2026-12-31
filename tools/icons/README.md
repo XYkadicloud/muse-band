@@ -9,7 +9,7 @@
 - 许可证：**MIT**，全文见 [`LICENSE-phosphor`](./LICENSE-phosphor)。
 - 只取 SVG 的 `path` 数据，由脚本自行栅格化（不依赖浏览器 / icon font / emoji）。
 
-## 2. 图标清单（46 个 × 7 色 × 3 尺寸）
+## 2. 图标清单（48 个 × 7 色 × 3 尺寸）
 
 尺寸：`24`、`32`、`48`（手环设计像素；按 32px 实际尺寸验收）。
 颜色（`band/src/common/icons/icons.json` 的 `colors`）：
@@ -24,8 +24,8 @@
 | purple | `#bf5af2` | 主题色预置 |
 | orange | `#ff9f0a` | 主题色预置 |
 
-图标名（即产物文件名，共 46 个）：
-`chat-circle, chats, newspaper, target, squares-four, images, gear, power, code, image, arrow-up, caret-left, caret-right, x, warning, list, book-open, folder, clock, check, arrow-clockwise, paper-plane-tilt, plus, question, bookmark, text-aa, bell, wifi-slash, link-break, lightbulb, sidebar-simple, dots-three, caret-down, caret-up, pause, play, stop, eye, file-text, timer, sparkle, cpu, battery, disk, note-pencil, push-pin`
+图标名（即产物文件名，共 48 个）：
+`chat-circle, chats, newspaper, target, squares-four, images, gear, power, code, image, arrow-up, caret-left, caret-right, x, warning, list, book-open, folder, clock, check, arrow-clockwise, paper-plane-tilt, plus, question, bookmark, text-aa, bell, wifi-slash, link-break, lightbulb, sidebar-simple, dots-three, caret-down, caret-up, pause, play, stop, eye, file-text, timer, sparkle, cpu, battery, disk, note-pencil, push-pin, backspace, arrow-down`
 
 ### 替代（Phosphor bold 中不存在的名字）
 
@@ -43,9 +43,9 @@ band/src/common/
 ├── icons/
 │   ├── icons.json                 # 资源清单
 │   ├── white/  gray/  pink/  blue/  green/  purple/  orange/
-│   │   └── {name}-{24|32|48}.png  # 46 × 3 = 138 个/色，共 966 个
-├── icon.png                       # 192×192 应用图标（占位）
-├── icon_small.png                 # 96×96 小号应用图标（占位，manifest 未引用）
+│   │   └── {name}-{24|32|48}.png  # 48 × 3 = 144 个/色，共 1008 个
+├── icon.png                       # 192×192 应用图标（Muse 官方原图标）
+├── icon_small.png                 # 96×96 小号应用图标（同源缩放）
 └── avatar_default.png             # 100×100 默认头像（圆形渐变 + 「ユ」）
 tools/icons/
 ├── build_icons.py                 # 生成脚本
@@ -57,9 +57,9 @@ tools/icons/
 ### 文件格式与体积
 
 - 图标 PNG 为 **PNG8 索引色 + tRNS 透明**（colorType 3，alpha 量化 32 级；RGB 全部吸附为目标色，因此**无白边/杂色**，透明区 alpha=0）。Vela 官方最佳实践（`01-official-quickapp-js/guide/best-practice/business.md:193`）推荐对画质要求不高的图优先用 PNG8 以减小体积、提升帧率。
-- 实测体积：**966 个图标共 310.1 KB（317,492 bytes）**，最大单文件 `white/target-48.png` 678 bytes；每色约 44.3 KB。
-- 徽标合计 13.3 KB（icon.png 6.1 KB、icon_small.png 2.9 KB、avatar_default.png 4.2 KB）。
-- 全部资产合计约 **323 KB**，低于 600 KB 预算，因此 5 个主题色也做齐了 24/32/48 三档。
+- 实测体积：**1008 个图标共 321.4 KB（329,070 bytes）**，最大单文件 `white/target-48.png` 678 bytes；每色约 45.9 KB。
+- 徽标合计 29.3 KB（官方应用图标缩放后 icon.png ~22 KB、icon_small.png ~8 KB、avatar_default.png ~4.2 KB）。
+- 全部资产合计约 **351 KB**，低于 600 KB 预算，因此 5 个主题色也做齐了 24/32/48 三档。
 
 ### icons.json 说明
 
@@ -87,12 +87,12 @@ tools/icons/
 
 | 文件 | 尺寸 | 说明 |
 | --- | --- | --- |
-| `band/src/common/icon.png` | 192×192 | 圆角矩形（r=44）粉色 135° 渐变 `#ffb3c2 → #ff6688(55%) → #8f2f4c` + 白色「ユ」（WenQuanYi Micro Hei，加粗描边 3.75px，字形占画布约 64%）；圆角外透明 |
-| `band/src/common/icon_small.png` | 96×96 | 同上比例的小号版；Vela manifest 文档只要求 `icon` 提供 192×192，本文件为预留，manifest 未引用 |
+| `band/src/common/icon.png` | 192×192 | **Muse 官方手机客户端原图标**：App Store `Muse from Meta`（bundle id `com.facebook.hatch`，artist Meta Platforms, Inc.）官方 1024×1024 素材 `tools/icons/muse_app_icon_1024.png` 直接 LANCZOS 缩放到 192（白底圆角方块 + 蓝色手写 M，保留原图圆角与描边） |
+| `band/src/common/icon_small.png` | 96×96 | 同一官方源缩放到 96；Vela manifest 只要求 192×192，本文件为预留 |
 | `band/src/common/avatar_default.png` | 100×100 | 圆形，135° 渐变与原型一致 `#ffb3c2 → #ff6688(60%) → #7a2b3d` + 白色「ユ」（46px 加粗，对应原型 20px/46px 比例）；圆外透明 |
 
 - manifest 参考：`/root/vela-docs-ref/01-official-quickapp-js/guide/framework/manifest.md:11` —「icon：应用图标，提供 192x192 大小的即可」，示例路径 `/Common/icon.png`。
-- 说明：按《开发总文档》第 11 条，应用图标内测阶段为 Muse 风格占位，正式发布时替换为 Muse 官方原图标；`avatar_default.png` 用于手机尚未同步头像时的默认头像（原型 `.ava` 样式）。
+- 说明：应用图标按辰星补充要求使用 **Muse 官方手机客户端原图标**（来源：Apple iTunes Search/Lookup API 返回的 `artworkUrl512` 1024×1024 PNG，获取日期 2026-12-31；原图保存在 `tools/icons/muse_app_icon_1024.png`，脚本存在该文件时自动使用）。`avatar_default.png` 仍为默认渐变「ユ」头像，用于手机尚未同步头像时。
 - 徽标用 4× 超采样绘制，RGB 与 alpha 分开 LANCZOS 降采样后合成（真彩 RGBA PNG，逐行自适应滤波 + zlib 9）。
 
 ## 5. 生成方法
@@ -105,6 +105,7 @@ python3 tools/icons/build_icons.py
 
 - Phosphor 源默认读 `/root/muse-band/work/icons`，可用 `PHOSPHOR_DIR=/path/to/core` 覆盖；目录不存在时脚本会自动稀疏浅克隆 `assets/bold` 与 `LICENSE`。
 - 字体路径默认 `/usr/share/fonts/truetype/wqy/wqy-microhei.ttc`，可用 `FONT_PATH` 覆盖（脚本会校验「ユ」字形存在）。
+- 应用图标来源文件：`tools/icons/muse_app_icon_1024.png`（Muse 官方原图标，1024×1024 PNG）；存在时 `icon.png`/`icon_small.png` 直接由它缩放，不再画占位徽标。
 - 脚本流程：
   1. 解析 Phosphor SVG 的 `path`（支持 M/L/H/V/C/S/A/Z 及相对命令），弧与三次贝塞尔按 0.04 单位容差展平。
   2. 非零环绕扫描线填充，8×8 超采样降采样得到 alpha（与颜色无关，每图标每尺寸只栅格化一次）。
@@ -142,5 +143,5 @@ python3 tools/icons/build_icons.py
 
 - 未在真机 / 模拟器验证 PNG8+tRNS 在 Vela `<image>` 组件上的解码表现（容器无可用浏览器/模拟器环境）；若真机对 tRNS 索引透明支持异常，可把 `build_icons.py` 的 `encode_indexed_png` 换为 Pillow 保存 RGBA（体积约增至 2–3 倍，仍可能 < 600KB，需实测）。
 - `battery`、`disk` 为替代字形；若后续需要 `battery-full` / `battery-empty` 等状态图标，把名字加进 `REQUESTED` 重新运行即可。
-- 应用图标为 Muse 风格占位（粉色渐变圆角 + 白色「ユ」），正式发布按开发总文档替换为 Muse 官方图标。
+- 应用图标已换为 Muse 官方原图标（内测按要求）；正式发布是否更换由辰星决定。
 - 只改动了 `band/src/common/icons/**`、`band/src/common/icon*.png`、`band/src/common/avatar_default.png`、`tools/icons/**`；未改动 `docs/` 与其他目录。

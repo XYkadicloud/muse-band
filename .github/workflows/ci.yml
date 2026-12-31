@@ -1,0 +1,37 @@
+name: ci-tests
+
+on:
+  push:
+    paths:
+      - 'core/**'
+      - 'protocol/**'
+      - 'band/preview/**'
+      - 'android/app/src/main/python/**'
+      - '.github/workflows/ci.yml'
+  workflow_dispatch:
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run core + protocol Node tests
+        run: node --test core/test/*.mjs protocol/test/*.mjs
+
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Python backend tests
+        run: |
+          if [ -d android/app/src/main/python/tests ]; then
+            python3 -m unittest discover -s android/app/src/main/python/tests -v
+          else
+            echo "no python tests dir yet"
+          fi
