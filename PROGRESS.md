@@ -41,3 +41,9 @@
 - 主会话与三个并行子代理（Vela UI / Python 后端协议 / Android 同步器）均因 429 usage exceeds frequency limit 停止；提示额度于 2027-01-01 22:33 UTC+8 恢复。恢复后从本断点续跑，不要重做已完成部分。
 - 已落盘未提交成果（本次检查点一并提交）：`protocol/PROTOCOL.md`（441 行）、`protocol/vectors/generate.mjs`（378 行）、`tools/test_preview.cjs`（83 行），写入时间约 2027-01-01 00:02–00:03 UTC+8，内容完整性待续跑时核对。
 - 此前最新提交：2349556（README/图标说明/Vela 与测试 CI 工作流）；UI 预览 26 场景截图自查已完成。
+
+## 断点（2027-01-01 13:16 UTC+8 监控记录）
+
+- 服务器正常（up 8 天），13 个 tmux 会话齐全，muse-band 会话在（2027-01-01 12:22 UTC+8 创建，custom-local:deepseek-v4.1-flash、max、bypass permissions）。
+- 续跑请求连续三次返回 503 all accounts are temporarily unavailable, please retry later（反代理账号池暂时不可用），主会话停在输入框，未产生新进展。按既定规则不自行切换账号或换模型，待账号池恢复后从 ced047b 检查点续跑。
+- 最新提交 ced047b，工作区干净；UI 预览 26 场景已完成，Vela 快应用/Android 同步器/Python 后端为下一阶段。
