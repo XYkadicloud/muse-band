@@ -6,7 +6,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollToIndex
 import com.museband.app.SyncStateStore
 import com.museband.app.core.ActivityLogEntry
 import com.museband.app.core.ApprovalRequest
@@ -237,6 +239,88 @@ class SyncScreenScreenshotTest {
                 bridgeError = null,
                 localLoopback = false,
             ),
+        )
+    }
+
+    @Test
+    fun connectedScrolledSections() {
+        val state = connectedPairedState()
+        val app = RuntimeEnvironment.getApplication()
+        SyncPrefs(app).themeColor = state.themeColor
+        SyncStateStore.setState { state }
+
+        composeRule.setContent {
+            val controller = remember { ThemeController(ColorSchemeMode.System) }
+            MiuixTheme(controller = controller) {
+                SyncApp()
+            }
+        }
+        composeRule.waitForIdle()
+        shadowOf(Looper.getMainLooper()).idle()
+        composeRule.waitForIdle()
+
+        for ((index, name) in listOf(
+            1 to "05-pairing-section.png",
+            2 to "06-appearance-section.png",
+            4 to "07-approvals-section.png",
+            5 to "08-logs-section.png",
+        )) {
+            composeRule.onNodeWithTag("sync_list").performScrollToIndex(index)
+            composeRule.waitForIdle()
+            val bitmap = composeRule.onRoot().captureToImage(timeoutMillis = 5_000L).asAndroidBitmap()
+            assertTrue("$name 截图尺寸为空", bitmap.width > 0 && bitmap.height > 0)
+            assertTrue("$name 截图为纯色空白图", !isUniform(bitmap))
+            val file = saveScreenshot(name, bitmap)
+            assertTrue("$name 未写出有效 PNG", file.isFile && file.length() > 0L)
+            println("[muse-screenshot] $name ${bitmap.width}x${bitmap.height} -> ${file.absolutePath}")
+        }
+    }
+
+    private fun connectedPairedState(): SyncUiState {
+        val now = FIXED_TIMESTAMP
+        return SyncUiState(
+            serviceRunning = true,
+            connection = ConnectionStatus(
+                state = ConnectionState.CONNECTED,
+                transport = "XMS Wearable",
+                detail = "会话已建立，心跳正常",
+                sdkMode = "SDK",
+                stats = "TX 18 · RX 16 · 平均 42ms",
+                lastActivityAt = now,
+            ),
+            pairing = PairingStatus(
+                paired = true,
+                label = "已配对",
+                bleName = "Muse Band 9",
+                hasSdkToken = true,
+                busy = false,
+                detail = "BLE 已连接",
+            ),
+            themeColor = "#3482ff",
+            assistantName = "小星",
+            avatarRev = "rev-7",
+            themeRevision = "r12",
+            pendingApprovals = listOf(
+                ApprovalRequest(
+                    id = "approval-1",
+                    title = "发送消息到手环",
+                    detail = "确认将「今晚 8 点提醒我喝水」同步到手环？",
+                    options = listOf("allow", "deny"),
+                    receivedAt = now,
+                ),
+            ),
+            logs = listOf(
+                ActivityLogEntry(now - 300_000L, "out", "message.send", 128, 42L, "上行文本"),
+                ActivityLogEntry(now - 240_000L, "in", "message.ack", 8, 18L, "手环确认"),
+            ),
+            logFilter = "all",
+            diagnostics = listOf(
+                SanitizedEvent("out", "message.send", 128, 42L),
+                SanitizedEvent("in", "message.ack", 8, 18L),
+            ),
+            bridgeReady = true,
+            bridgeError = null,
+            localLoopback = false,
         )
     }
 

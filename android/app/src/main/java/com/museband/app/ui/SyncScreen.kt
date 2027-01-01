@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -231,6 +232,7 @@ fun SyncScreen(
                 modifier = Modifier
                     .widthIn(max = 840.dp)
                     .fillMaxSize()
+                    .testTag("sync_list")
                     .overScrollVertical(onOffsetChanged = onOverscroll)
                     .nestedScroll(scroll.nestedScrollConnection)
                     .consumeWindowInsets(padding),

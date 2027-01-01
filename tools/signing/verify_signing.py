@@ -371,10 +371,17 @@ def verify_rpk(path: str, verbose: bool = True, emit=None) -> dict:
         digests = hash_json.get("digests")
         if not isinstance(digests, dict) or not digests:
             raise VerifyError(f"{path}: hash.json 缺少 digests")
+        jsc_replaced = 0
         for name, expected_hex in digests.items():
             try:
                 data = zf.read(name)
             except KeyError:
+                # JSC 构建：toolkit 先生成 hash.json（列出 .js），随后 jsc 字节码编译
+                # 把 .js 替换为同名 .jsc；此时原 .js 的摘要无法也不应再比对，
+                # 实际文件内容由外层签名块 0x01000201 的文件摘要列表校验。
+                if name.endswith(".js") and (name[:-3] + ".jsc") in names:
+                    jsc_replaced += 1
+                    continue
                 raise VerifyError(f"{path}: hash.json 列出的文件缺失: {name}")
             except Exception as e:
                 raise VerifyError(f"{path}: 读取 zip 条目 {name} 失败: {e}")
@@ -389,7 +396,13 @@ def verify_rpk(path: str, verbose: bool = True, emit=None) -> dict:
         emit("  outer RPK Sig Block signature: PASS (RSA-SHA256, 证书公钥验证通过)")
         emit(f"  file digests: PASS ({len(names)} entries)")
         emit("  META-INF/CERT signature: PASS (证书与 RPK 外层一致)")
-        emit(f"  hash.json digests: PASS ({len(digests)} entries)")
+        if jsc_replaced:
+            emit(
+                f"  hash.json digests: PASS ({len(digests) - jsc_replaced} verified, "
+                f"{jsc_replaced} .js replaced by .jsc in JSC build)"
+            )
+        else:
+            emit(f"  hash.json digests: PASS ({len(digests)} entries)")
     return {
         "path": path,
         "cert_der": outer_cert,
@@ -559,17 +572,21 @@ def verify_apk(path: str, apksigner=None, verbose: bool = True, emit=None) -> di
             msg = (r.stderr or r.stdout).strip()
             raise VerifyError(f"{path}: apksigner verify 失败: {msg[-1500:]}")
         fps = re.findall(
-            r"Signer #\d+ certificate SHA-256 digest:\s*([0-9a-fA-F:]+)", r.stdout
+            r"certificate SHA-256 digest:\s*([0-9a-fA-F:]+)", r.stdout
         )
-        fps = [f.replace(":", "").lower() for f in fps]
+        fps = [f.replace(":", "").lower() for f in fps if len(f.replace(":", "")) == 64]
         if not fps:
-            raise VerifyError(f"{path}: 无法从 apksigner 输出解析证书 SHA-256")
-        distinct = sorted(set(fps))
-        if len(distinct) != 1:
-            raise VerifyError(f"{path}: 存在多个不同证书的 signer: {', '.join(distinct)}")
-        fp = distinct[0]
-        source = f"apksigner ({tool})"
-        cert_der = None
+            # 不同 build-tools 的 apksigner 输出格式有差异；解析不到时退回内置解析。
+            apk_bytes = Path(path).read_bytes()
+            cert_der, fp, scheme = _apk_certs_builtin(apk_bytes)
+            source = f"{scheme} (内置解析，apksigner 输出未解析)"
+        else:
+            distinct = sorted(set(fps))
+            if len(distinct) != 1:
+                raise VerifyError(f"{path}: 存在多个不同证书的 signer: {', '.join(distinct)}")
+            fp = distinct[0]
+            source = f"apksigner ({tool})"
+            cert_der = None
     else:
         apk_bytes = Path(path).read_bytes()
         cert_der, fp, scheme = _apk_certs_builtin(apk_bytes)
