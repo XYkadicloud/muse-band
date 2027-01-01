@@ -894,6 +894,7 @@ private fun UnacceptedGroup() {
         SmallTitle(text = "未验收项")
         Card(
             modifier = Modifier
+                .fillMaxWidth()
                 .padding(horizontal = 12.dp)
                 .padding(bottom = 12.dp),
         ) {
