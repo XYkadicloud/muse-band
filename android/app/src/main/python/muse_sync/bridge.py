@@ -385,11 +385,15 @@ class MuseSyncBridge(object):
                                        revision=revision)
             if avatar is not None:
                 if isinstance(avatar, (bytes, bytearray)):
-                    compressed = compress_avatar(bytes(avatar), size=avatar_size or 50)
-                    self.store.set_avatar(image_bytes=compressed['raw'],
-                                          mime=compressed['mime'],
-                                          width=compressed['width'],
-                                          height=compressed['height'])
+                    try:
+                        compressed = compress_avatar(bytes(avatar), size=avatar_size or 50)
+                        self.store.set_avatar(image_bytes=compressed['raw'],
+                                              mime=compressed['mime'],
+                                              width=compressed['width'],
+                                              height=compressed['height'])
+                    except Exception:
+                        # Pillow may be unavailable on Android; keep raw avatar bytes.
+                        self.store.set_avatar(image_bytes=bytes(avatar), mime=avatar_mime)
                 elif isinstance(avatar, dict):
                     self.store.set_avatar(image_bytes=avatar.get('raw'),
                                           data_base64=avatar.get('data'),

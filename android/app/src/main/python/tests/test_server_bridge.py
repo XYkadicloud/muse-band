@@ -12,9 +12,11 @@ diagnostics).
 import base64
 import json
 import os
+import struct
 import sys
 import tempfile
 import unittest
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PY_ROOT = os.path.dirname(HERE)
@@ -27,6 +29,18 @@ from muse_sync.preprocess import buildMessage  # noqa: E402
 from muse_sync.sdk_adapter import FakeSession, FakeSdk, MuseSdkAdapter  # noqa: E402
 from muse_sync.server import PhoneSyncServer  # noqa: E402
 from muse_sync.store import BoardStore, MessageStore  # noqa: E402
+
+
+def _make_png(width, height, rgb=(255, 107, 129)):
+    raw = b''.join(b'\x00' + bytes(rgb) * width for _ in range(height))
+
+    def chunk(tag, data):
+        return (struct.pack('>I', len(data)) + tag + data +
+                struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff))
+
+    return (b'\x89PNG\r\n\x1a\n' +
+            chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0)) +
+            chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
 
 
 class FakeClock(object):
@@ -339,18 +353,24 @@ class ServerRoundTripTest(unittest.TestCase):
         self.assertEqual(theme['assistantName'], '千石ユノ')
         self.assertEqual(theme['revision'], 1)
 
-        # avatar: 80x80 PNG compressed to 50x50 and delivered with rev
-        from PIL import Image
-        import io
-        buf = io.BytesIO()
-        Image.new('RGB', (80, 80), (255, 107, 129)).save(buf, format='PNG')
-        fx.server.set_avatar(image_bytes=buf.getvalue(), mime='image/png', rev=3)
+        # avatar: 80x80 PNG compressed to 50x50 when Pillow is present;
+        # without Pillow (e.g. minimal CI/Android) raw bytes are kept safely.
+        png = _make_png(80, 80)
+        fx.server.set_avatar(image_bytes=png, mime='image/png', rev=3)
         theme = fx.of('theme')[-1]
         self.assertEqual(theme['avatarRev'], 3)
-        self.assertEqual(theme['avatar']['width'], 50)
-        self.assertEqual(theme['avatar']['height'], 50)
         raw = base64.b64decode(theme['avatar']['data'])
-        self.assertLessEqual(len(raw), 8 * 1024)
+        try:
+            import PIL  # noqa: F401
+            has_pil = True
+        except Exception:
+            has_pil = False
+        if has_pil:
+            self.assertEqual(theme['avatar']['width'], 50)
+            self.assertEqual(theme['avatar']['height'], 50)
+            self.assertLessEqual(len(raw), 8 * 1024)
+        else:
+            self.assertEqual(raw, png)
 
         # board data channel: full publish reaches band; delta merges; stale ignored
         res = fx.server.publish_data({
