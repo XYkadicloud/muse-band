@@ -164,6 +164,7 @@ class _LocalTurn(object):
         self._user_ids = set()
         self._reply_keys = {}
         self._status = None
+        self.last_activity = time.monotonic()
 
     def acknowledge(self, response):
         result = response.get('result', response) if isinstance(response, dict) else {}
@@ -200,6 +201,7 @@ class _LocalTurn(object):
             self._pending.append(event)
             return out
         name = event.get('event')
+        self.last_activity = time.monotonic()
         if name in ('agent.status', 'task.status'):
             activity = payload.get('activity_code')
             status = payload.get('status')
@@ -252,7 +254,10 @@ class _LocalTurn(object):
         all_done = all(r.get('done') for r in self.replies.values())
         if not all_done:
             return False
-        return bool(self.task_finished or not self.busy)
+        if self.task_finished:
+            return not self.busy
+        now_val = time.monotonic() if now is None else now
+        return (not self.busy) and (now_val - self.last_activity >= 3.0)
 
     def reply_text(self):
         texts = []

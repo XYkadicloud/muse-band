@@ -18,7 +18,7 @@ from . import preprocess
 from .protocol import ProtocolSession, ERR, now_ms
 from .store import BoardStore, MessageStore
 from .space_validate import validateSpace, ACTION_KINDS, DEFAULT_COMMAND_WHITELIST
-from .sdk_adapter import MuseSdkAdapter, FakeSession, compress_image, SdkError
+from .sdk_adapter import MuseSdkAdapter, FakeSession, compress_avatar, compress_image, SdkError
 
 MAX_SEEN_CLIENT_IDS = 512
 MAX_DIAG_EVENTS = 200
@@ -617,6 +617,17 @@ class PhoneSyncServer(object):
 
     def set_avatar(self, image_bytes=None, data_base64=None, mime='image/png',
                    width=0, height=0, rev=None):
+        if image_bytes is not None:
+            try:
+                compressed = compress_avatar(bytes(image_bytes), size=50)
+                image_bytes = compressed['raw']
+                mime = compressed['mime']
+                width = compressed['width']
+                height = compressed['height']
+            except Exception:
+                # Pillow unavailable (e.g. Android without Pillow wheel): keep raw
+                # bytes so avatar sync still works; size metadata stays caller-provided.
+                pass
         avatar = self.store.set_avatar(image_bytes=image_bytes, data_base64=data_base64,
                                        mime=mime, width=width, height=height, rev=rev)
         if self.session.state == 'ready':
@@ -685,6 +696,11 @@ class PhoneSyncServer(object):
 
         entry['timer'] = self.timer.setTimeout(on_timeout, int(timeout_sec) * 1000)
         self._pending_approvals[approval_id] = entry
+        # Keep the SDK adapter's pending map in sync so resolve_approval() knows
+        # about approvals created through server.create_approval() too.
+        pending = getattr(self.adapter, 'pending_approvals', None)
+        if isinstance(pending, dict) and approval_id not in pending:
+            pending[approval_id] = copy.deepcopy(normalized)
         if self.session.state == 'ready':
             self.session.sendFrame('approval_req', copy.deepcopy(normalized), {'priority': True})
         ev = {'type': 'approval_req'}
