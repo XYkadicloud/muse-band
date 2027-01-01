@@ -259,7 +259,7 @@ class PythonBridge(private val context: Context) {
     private fun setEnv(py: Python, key: String, value: String) {
         try {
             val os = py.getModule("os")
-            val environ = os.get("environ")
+            val environ = os.get("environ") ?: return
             environ.callAttr("__setitem__", key, value)
         } catch (t: Throwable) {
             Log.w(TAG, "set env failed: $key", t)
