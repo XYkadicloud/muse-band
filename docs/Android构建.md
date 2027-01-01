@@ -2,7 +2,7 @@
 
 > 编写时间：2027-01-01
 > 目录：`android/`；工作流：`.github/workflows/android.yml`
-> 当前状态：**工程与工作流已落盘，容器内未构建（无 JDK / Android SDK / Gradle），APK 由 GitHub Actions 构建；CI 结果待主代理推送后补充（本文不预写成功结论）**。
+> 当前状态：**GitHub Actions 已实际构建成功（run 53096518102，提交 `b8e9999`）：JVM 单测 17 项全过，`assembleDebug` 产出 54,743,199 字节 debug APK（SHA-256 `4702f171f83b0555dbcb2d71e450a1e834f045e5f98989b748fd7196d4b726bd`），arm64-v8a / x86_64 原生库与 Chaquopy Python 资产均已打包。容器内仍无 JDK/Android SDK/Gradle，未在真机/模拟器运行**。
 
 ## 1. 版本选型与依据
 
@@ -121,9 +121,12 @@ CI 执行 `gradle testDebugUnitTest assembleDebug --stacktrace --no-daemon --con
 文件：`.github/workflows/android.yml`
 - 触发：`push`（`android/**`、`.github/workflows/android.yml`）、`workflow_dispatch`。
 - Runner：`ubuntu-latest`；`permissions: contents: read`。
-- 步骤：`actions/checkout@v4` → `actions/setup-java@v4`（temurin 21）→ `actions/setup-python@v5`（3.12，供 Chaquopy buildPython/pip）→ `android-actions/setup-android@v3` → `sdkmanager` 安装 `platforms;android-37.2`、`build-tools;37.0.0`、`platform-tools` → `gradle/actions/setup-gradle@v4`（Gradle 9.9.4）→ 检查 `app/src/main/python/muse_sync` 与 `bridge.py` 存在 → 在 `android/` 运行 `gradle testDebugUnitTest assembleDebug --stacktrace --no-daemon --console=plain` → 核对 APK（存在、大小、sha256、`aapt2 dump badging` 包名 `com.museband.app`、zip 内含 `lib/arm64-v8a/*.so`、chaquopy 条目、Python 资源）→ 上传 APK artifact（`muse-sync-debug-apk`）与测试报告（`android-test-reports`，`if: always()`）。
-- 产物路径（预期）：`android/app/build/outputs/apk/debug/app-debug.apk`。
-- **APK 大小 / sha256：待 CI 首次运行后补充（当前未运行，不编造）。**
+- 步骤：`actions/checkout@v4` → `actions/setup-java@v4`（temurin 21）→ `actions/setup-python@v5`（3.12，供 Chaquopy buildPython/pip）→ 定位 ubuntu-latest 预装 `cmdline-tools` 的 `sdkmanager`，安装 `platforms;android-37.2`、`build-tools;37.0.0`、`platform-tools`（**不再使用 `android-actions/setup-android@v3`**：其内部执行已下架的 `sdkmanager tools`，在 ced047b 上导致 CI 失败）→ `gradle/actions/setup-gradle@v4`（Gradle 9.9.4）→ 检查 `app/src/main/python/muse_sync` 与 `bridge.py` 存在 → 在 `android/` 运行 `gradle testDebugUnitTest assembleDebug --stacktrace --no-daemon --console=plain` → 核对 APK（存在、大小、sha256、`aapt2 dump badging` 包名 `com.museband.app`、zip 内含 `lib/arm64-v8a/*.so`、chaquopy 条目、Python 资源）→ 上传 APK artifact（`muse-sync-debug-apk`）与测试报告（`android-test-reports`，`if: always()`）。
+- 产物路径：`android/app/build/outputs/apk/debug/app-debug.apk`。
+- **CI 实测结果（2027-01-01，run 53096518102 / 提交 b8e9999）**：
+  - JVM 单测：17 项（ActivityLogFormatting 3 / DiagnosticSanitizer 5 / SyncReducer 6 / ThemeColorValidator 3），failures 0、errors 0。
+  - APK：`54,743,199` 字节，181 entries，SHA-256 `4702f171f83b0555dbcb2d71e450a1e834f045e5f98989b748fd7196d4b726bd`；`package: name='com.museband.app' versionCode='1' versionName='1.0.0'`，`targetSdkVersion:'37'`，`application-label:'Muse 同步器'`；`arm64-v8a` 与 `x86_64` 原生库均存在，`assets/chaquopy/app.imy` 等 Python 资产存在。
+  - 历史修复：`71d786b` 修复 SDK 安装步骤；`7983745` 修复 `PythonBridge.kt:263` 可空 `PyObject?` 调用（`UNSAFE_CALL`）。
 
 ## 6. 已做的本地静态校验（无 JDK/Android SDK/Gradle）
 
@@ -132,7 +135,7 @@ CI 执行 `gradle testDebugUnitTest assembleDebug --stacktrace --no-daemon --con
 - 图标：9 个 mipmap PNG 尺寸/模式核对通过（48–192px RGBA）。
 - Kotlin：所有 `.kt` 括号/花括号配对检查通过；本地包 import 引用检查无缺失（`SyncApp` 为顶层函数）；Miuix 组件/主题 API 与 `/tmp/miuix-src` 源码逐项核对（`MiuixTheme(controller=...)`、`ThemeController`、`Scaffold`、`TopAppBar(expandable=...)`、`Card`、`Button`、`ButtonDefaults.buttonColorsPrimary/buttonColors`、`Switch`、`TextField(String)`、`Text`、`SmallTitle`、`TextStyles` 字段、`Colors` 字段）。
 - 依赖元数据核对：Miuix 0.9.0/0.9.5-rc08 POM 与 AAR `aar-metadata.properties`（minCompileSdk=37/37.2）、Chaquopy 17.2.0 文档兼容表与 Maven metadata、`compose-compiler-gradle-plugin:2.5.0` POM、AGP 9.5.3 POM、Android SDK 仓库存在 `platforms;android-37.2` / `build-tools;37.0.0`、Chaquopy 包仓库 cp312 Android wheel（cryptography 42.0.8、cffi 1.17.1）、PyPI websockets 17.4 纯 Python wheel。
-- 桥接契约冒烟（容器 Python 3.13，仅验证后端 bridge，不代表 Android 运行）：`MuseSyncBridge(state_dir=..., fake_sdk=True, host_provider=...)` 可构造，`start/status_json/diagnostics_json/drain_events/set_theme_color/submit_approval/on_band_connected/stop` 方法齐全；后端 47 个 Python 单测通过（`python3 -m unittest discover -s android/app/src/main/python/tests -v`）。
+- 桥接契约冒烟（容器 Python 3.13，仅验证后端 bridge，不代表 Android 运行）：`MuseSyncBridge(state_dir=..., fake_sdk=True, host_provider=...)` 可构造，`start/status_json/diagnostics_json/drain_events/set_theme_color/submit_approval/on_band_connected/stop` 方法齐全；后端 66 个 Python 单测通过（含 `test_server_bridge.py` 的假手环↔服务端↔FakeSdk 往返/分片/历史/批准/主题/数据通道/桥接契约测试；`python3 -m unittest discover -s android/app/src/main/python/tests -v`），CI `ci-tests` 在 Python 3.12 无 Pillow 环境同样通过。
 - 工作流：无 tab、缩进为 2 的倍数、关键 action/命令存在性检查通过（容器无 PyYAML，未做完整 YAML 解析）。
 
 ## 7. 未验收项（明确未做，不声称通过）
@@ -144,9 +147,11 @@ CI 执行 `gradle testDebugUnitTest assembleDebug --stacktrace --no-daemon --con
 - 真机内存/启动耗时/Chaquopy arm64 Python 3.12 + cryptography/cffi 运行时加载未实测（仅核对 wheel 存在与构建配置）。
 - 真实 Muse Gadgets SDK（`musegadget`）未打包进 APK：当前 `fake_sdk=False` 启动会因找不到 SDK 降级 `fake_sdk=True`，真机真实 SDK 同步（WSS/配对/对话/批准）未验收。
 - 未做模拟器运行/截图、未做 Robolectric 或 Compose UI 无头截图；`MainActivity`/Miuix 界面仅静态核对 API，未在设备渲染。
-- GitHub Actions 构建尚未实际执行（无 APK 大小/sha256、无 CI 日志）；本地未运行 `testDebugUnitTest`。
+- GitHub Actions 已验证 JVM 单测与 debug APK 构建/打包；**APK 未安装到真机/模拟器运行**，服务启动、Chaquopy 运行时加载、Python 真实 SDK 连接均未验收。
 
-## 8. 最大编译风险点（主代理看 CI 日志时关注）
+## 8. 编译风险点与已解决项（主代理看 CI 日志时关注）
+
+> 首次 CI 已跑通：第 1、2、3、4、5、8 项未出现；实际遇到并已修复的是 SDK 安装（`setup-android@v3` 调用下架 `sdkmanager tools`）与 `PythonBridge.kt:263` 可空类型调用。以下保留作为后续改动排查清单。
 
 1. **AGP 9.5.3 内置 Kotlin 与 compose 插件 2.5.0 的版本解析**：若报 Kotlin 版本不匹配/找不到 `kotlin.compilerOptions`，检查插件类路径是否把 KGP 解析到 2.5.0（参考 Miuix example：只应用 `com.android.application` + `org.jetbrains.kotlin.plugin.compose`，不应用 kotlin-android）。
 2. **Chaquopy 17.2.0 + AGP 9.5.3 的 DSL/任务兼容**：重点看 `chaquopy { sourceSets { getByName("main") { setSrcDirs(...) } } }`、`pip { install(...) }` 是否被 AGP 9 新 Variant API 接受；以及 `buildPython` 是否找到 `python3.12`（setup-python 后 PATH）。若 pip 找不到 cryptography Android wheel，检查是否仍固定 `42.0.8` 与 Chaquopy 仓库可达性。

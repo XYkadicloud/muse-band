@@ -1,49 +1,60 @@
 # PROGRESS
 
-> 更新时间：2026-12-31（重启续作 · UI 预览自查完成，进入 Vela 快应用/后端并行）
+> 更新时间：2027-01-01 06:00 UTC（续跑完成 · Android CI 修复并产出 APK，后端端到端补测与文档收口）
 
 ## 总体状态
 
 - [x] 读取 TASK.md / docs / skills / 原型截图，确认工作目录
-- [x] UI 浏览器高保真预览（26 场景）+ 截图自查一轮（Chromium CDP 截图，修复子页不显示/图标未加载/候选栏换行/侧边栏溢出/按钮样式/资源库缩略图）
-- [x] 图标：Phosphor bold 1008 个（含新增 backspace/arrow-down）；应用图标已换为 **Muse 官方手机客户端原图标**（App Store com.facebook.hatch 官方素材，1024→192/96）
-- [ ] 阶段 UI：Vela 快应用页面成品 + normal/JSC rpk 本地构建（子代理进行中）
-- [ ] 阶段 后端：协议 v1 文档/向量 + Python 协议服务端/预处理/缓存/SDK 适配（子代理进行中）+ Android 同步器 APK（子代理进行中，GitHub Actions 构建）
-- [ ] 阶段 真实互联：标注未验收（容器无真机/无蓝牙/无运动健康）
-- [ ] 推送 GitHub + 验收文档收口
+- [x] UI 浏览器高保真预览（26 场景）+ 截图自查一轮 + 交互回归 17 项（`node tools/test_preview.cjs` 全过）
+- [x] 图标：Phosphor bold 1008 个；应用图标为 Muse 官方手机客户端原图标（手环 192/96、Android mipmap 48–192）
+- [x] 阶段 UI：Vela 快应用单页状态机 + 键盘组件 + normal/JSC rpk 构建成功（CI `build-vela-rpk`，run 53087567952）
+- [x] 阶段 后端：协议 v1 文档/向量 + Python 协议服务端/预处理/缓存/空间校验/SDK 适配/桥接 + 端到端补测（66 项 Python、43 项 Node 全过）
+- [x] 阶段 Android：修复 CI SDK 安装与 Kotlin 编译错误；`build-android-apk` 成功（JVM 单测 17 项，debug APK 54,743,199 B，SHA-256 `4702f171f83b0555dbcb2d71e450a1e834f045e5f98989b748fd7196d4b726bd`）
+- [ ] 阶段 真实互联：明确标注未验收（容器无真机/蓝牙/运动健康/SDK 安装包）
+- [x] 推送 GitHub + 交付文档收口（`docs/交付说明.md`、`docs/SDK接口核查.md`、`docs/Android构建.md`、`docs/UI验收记录.md`）
 
-## 已完成（本轮）
+## 本轮完成（2027-01-01）
 
-- 截图工具：容器 Firefox headless 不可用；Chromium 需 `--single-process --no-zygote`，且 `--screenshot` 卡死 → `band/preview/shoot.cjs` 改为 Node 24 内置 WebSocket/fetch 直连 CDP，26 张截图约 35s 产出到 `band/screenshots/`。
-- 预览自查修复：
-  - 所有 `.screen.sub` 页面补 `on` 类（此前 13 个子页全黑）
-  - 截图前等待 `document.images` 加载完成（修复侧边栏部分图标缺失）
-  - 审批主按钮 `.btn.primary` 样式；离线条单行；键盘候选单行；侧边栏 8 项完整可见
-  - 图标字符（› ▾ ▴ ⌫ ↑↓）全部换 Phosphor PNG；新增 `backspace`/`arrow-down`
-  - 资源库缩略图显示示例海报；示例海报改由 `tools/gen_sample_images.py`（Pillow）生成
-- 图标：`tools/icons/muse_app_icon_1024.png` 保存官方原图；`build_icons.py` 生成 icon.png/icon_small.png 直接缩放官方图标；avatar_default 仍为默认渐变「ユ」。
-- 基线已推 GitHub：commit `3f4296e`（预览/图标/核心/协议/报告）。
+### Android CI 修复
 
-## 进行中（并行子代理）
+1. `71d786b`：`android-actions/setup-android@v3` 内部执行已下架的 `sdkmanager tools` 导致失败；改为定位 ubuntu-latest 预装 `cmdline-tools` 的 `sdkmanager` 直接装 `platforms;android-37.2`、`build-tools;37.0.0`、`platform-tools`。
+2. `7983745`：`PythonBridge.kt:263` 可空 `PyObject?` 调用（`UNSAFE_CALL`）改为空值提前返回。
+3. `86fd66f` / `9aedf88` / `b8e9999`：后端缺陷修复与测试（见下），最终 CI run 53096518102（`b8e9999`）成功：
+   - JVM 单测 17 项全过；APK 54,743,199 B / 181 entries；arm64-v8a + x86_64 原生库、Chaquopy `app.imy` 均打包。
+   - `ci-tests` run 53096518075 成功（Node 43 + Python 66，Python 3.12 无 Pillow 环境通过）。
 
-- A（general-purpose-3）：`band/src` Vela 快应用单页状态机全部页面 + 键盘组件接入 + normal/JSC rpk 构建。
-- B（general-purpose-1）：`protocol/PROTOCOL.md` + vectors + `android/app/src/main/python/muse_sync/` Python 协议/预处理/空间校验/缓存/SDK 适配/服务端/bridge + 单测 + `docs/SDK接口核查.md`。
-- C（general-purpose-2）：`android/` Gradle 工程（Kotlin+Compose+Miuix+Chaquopy 壳、前台服务/通知/权限引导、JVM 单测）+ `.github/workflows/android.yml`。
+### 后端修复与新增测试
+
+- 新增 `android/app/src/main/python/tests/test_server_bridge.py`（8 项）：假手环↔`PhoneSyncServer`↔`FakeSdk`↔`MuseSyncBridge` 端到端：
+  - 小消息往返 + 状态流 + 字节/帧计数增量 + 诊断脱敏 + 重复 `clientMsgId` 幂等；
+  - 长回复分片（`chunksSent>0`）+ 段落 ≤400 字 + `code_req` 分页拉取；
+  - 历史 20 条分页 + `beforeTs` 上一页；
+  - 批准：手环/手机/超时默认拒绝/幂等/`band.ask` 退路；
+  - 主题/头像同步、数据板块 full/delta/removedIds/陈旧拒绝、空间校验、断线重连 `sync/sync_ack` 对账、空间 `action message`；
+  - 桥接 JSON 契约与持久化、真 SDK 路径批准结果经聊天回传。
+- 修复：`_LocalTurn.complete()` ack 后过早完成导致空回复；`_register_approval` 未同步 adapter pending 导致 `resolve_approval` unknown；头像字节未压缩/Pillow 缺失异常（现 Pillow 存在压 50×50，缺失安全降级原图）；真 SDK 路径启用 `relay_approval_via_chat`。
+
+### 产物与文档
+
+- 产物备份 `/root/muse-band/artifacts/`：
+  - `app-debug.apk` 54,743,199 B / SHA-256 `4702f171f83b0555dbcb2d71e450a1e834f045e5f98989b748fd7196d4b726bd`
+  - `muse-band-normal.rpk` 964,113 B / SHA-256 `25cdc15e10c93db72c488c4c9947cd6dc828260be3b5c5ab5f7bc6a8546fd6fe`
+  - `muse-band-jsc.rpk` 940,999 B / SHA-256 `6485da61cabdda27f00349e2a57ad4883c31ddbbd8667557bcee31bfe5630cb6`
+- 新增/更新文档：`docs/SDK接口核查.md`（新）、`docs/交付说明.md`（新）、`docs/Android构建.md`（实际 CI 结果）、`docs/UI验收记录.md`（Vela 构建结果引用）、`README.md`、`PROGRESS.md`。
+
+## 未验收 / 待真机（不得声称通过）
+
+- 真实小米手环 9 ↔ 运动健康 ↔ 手机同步器 interconnect 链路；两端同签名打包（当前 debug 签名不一致会静默不通）。
+- `xms-wearable-lib` 真机行为（AAR 未随仓库提供，反射不可用时降级 NoopTransport）：建连/收发、NotifyApi 通知震动、launchWearApp。
+- 真实 `musegadget` SDK 未打包进 APK：启动失败自动降级 FakeSdk；真实配对/会话/消息/历史/文件/批准回传未验证；Android BLE 配对未实现（Linux 配对状态文件拷贝路线未验证）。
+- 通知强震/锁屏息屏、MIUI/HyperOS 保活/Doze、真机内存/字体/圆角/PNG 透明/滚动性能/键盘耗时。
+- Vela 模拟器容器不可用；Android Miuix UI 未做模拟器/无头截图；真机渲染均未验收。
+- 头像 50×50 压缩依赖 Pillow，APK 未打包 Pillow → 真机当前降级保留原图（后续 Kotlin Bitmap 压缩或引入 wheel）。
+- 安全/Keystore、包名/签名定版、多机型、发布许可证留待阶段 4。
 
 ## 断点/决定
 
-- 包名临时统一 `com.museband.app`（两端一致；定版后再一次性改）；签名一致性待真机阶段处理（调试包签名不同会静默不通，已记录）。
-- 真实手机互联（interconnect 真链路、通知拉起、震动、真机内存/字体、xms-wearable-lib 真机行为）无法在容器验收，最终交付单独标注。
-- Vela 模拟器镜像源在容器不可达；UI 以浏览器预览截图 + Vela 本地构建/rpk 核对验收，真机圆角/性能标注待真机复验。
-
-## 断点（2027-01-01 00:46 UTC+8 监控记录）
-
-- 主会话与三个并行子代理（Vela UI / Python 后端协议 / Android 同步器）均因 429 usage exceeds frequency limit 停止；提示额度于 2027-01-01 22:33 UTC+8 恢复。恢复后从本断点续跑，不要重做已完成部分。
-- 已落盘未提交成果（本次检查点一并提交）：`protocol/PROTOCOL.md`（441 行）、`protocol/vectors/generate.mjs`（378 行）、`tools/test_preview.cjs`（83 行），写入时间约 2027-01-01 00:02–00:03 UTC+8，内容完整性待续跑时核对。
-- 此前最新提交：2349556（README/图标说明/Vela 与测试 CI 工作流）；UI 预览 26 场景截图自查已完成。
-
-## 断点（2027-01-01 13:16 UTC+8 监控记录）
-
-- 服务器正常（up 8 天），13 个 tmux 会话齐全，muse-band 会话在（2027-01-01 12:22 UTC+8 创建，custom-local:deepseek-v4.1-flash、max、bypass permissions）。
-- 续跑请求连续三次返回 503 all accounts are temporarily unavailable, please retry later（反代理账号池暂时不可用），主会话停在输入框，未产生新进展。按既定规则不自行切换账号或换模型，待账号池恢复后从 ced047b 检查点续跑。
-- 最新提交 ced047b，工作区干净；UI 预览 26 场景已完成，Vela 快应用/Android 同步器/Python 后端为下一阶段。
+- 包名临时统一 `com.museband.app`（两端一致；定版后一次性改）；调试签名一致性待真机阶段处理。
+- 手环首次无缓存时以 `mock-data.js` 示例填充界面，真实连接后由手机下发覆盖；是否保留由辰星定。
+- 协议临时参数（`maxDirectBytes=900`、心跳/重传阈值等）为待真机复测值，帧结构不再变。
+- 账号/模型：本次使用反代理积分档 `global:deepseek-v4.1-flash-sg` 续跑，未轮切免费账号；未遇到 429/503/积分不足。

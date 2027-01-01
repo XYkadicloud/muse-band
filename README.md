@@ -28,5 +28,7 @@
 
 ## 验证状态
 
-- 本地已验证：Node 协议/预处理测试、Python 后端单测、浏览器预览 26 场景截图、Vela normal/JSC rpk 本地构建（详见交付说明）。
-- **未验收**：真实手机 interconnect 链路、通知拉起、震动、真机内存/字体、真机圆角裁切、xms-wearable-lib 真机行为（容器无真机/蓝牙/运动健康）。
+- 本地已验证（2027-01-01）：Node 协议/预处理测试 43 项、Python 后端单测 66 项、浏览器预览 26 场景截图 + 17 项交互回归、Vela normal/JSC rpk 构建（CI `build-vela-rpk` 成功）。
+- GitHub Actions 已通过：`ci-tests`（Node + Python 3.12）、`build-vela-rpk`（normal 964,113 B / JSC 940,999 B）、`build-android-apk`（JVM 单测 17 项，debug APK 54,743,199 B，SHA-256 `4702f171f83b0555dbcb2d71e450a1e834f045e5f98989b748fd7196d4b726bd`）。
+- 产物备份：`/root/muse-band/artifacts/`（`app-debug.apk`、`muse-band-normal.rpk`、`muse-band-jsc.rpk`）。
+- **未验收**：真实手机 interconnect 链路、通知拉起、震动、真机内存/字体、真机圆角裁切、xms-wearable-lib 真机行为、真实 musegadget SDK 联网往返（容器无真机/蓝牙/运动健康/SDK 安装包）。详见 `docs/交付说明.md` §5。

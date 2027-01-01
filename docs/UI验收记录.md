@@ -55,4 +55,4 @@
 1. Vela 模拟器无法在容器运行（镜像源 `vela-ide.cnbj3-fusion.mi-fds.com` TCP 443 超时，详见 `docs/构建与模拟器报告.md`）；本记录仅为浏览器预览截图。
 2. 真机圆角实际裁切、系统字体覆盖（生僻字/日文/符号）、PNG8+tRNS 透明在 Vela `<image>` 的解码表现。
 3. 真机滚动帧率、内存、键盘首次弹出耗时、长消息 400 字/段表现。
-4. Vela 端实际构建结果见 `band/BUILD.md`（子代理产出后补录）。
+4. Vela 端实际构建结果见 `docs/交付说明.md` §3（GitHub Actions `build-vela-rpk` 成功：normal 964,113 B / JSC 940,999 B，均含 `pages/index/index.{js,jsc}` 与 `components/InputMethod/`，manifest `com.museband.app` 1.0.0/1）。
