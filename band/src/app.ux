@@ -1,0 +1,29 @@
+<script>
+/**
+ * 小米手环 9 Muse 客户端（Vela 快应用）
+ * 单页状态机在 pages/index/index.ux；协议客户端在 common/connect-client.js。
+ * 快应用不在前台即停止运行是设计前提；后台提醒由手机同步器通知承担。
+ */
+export default {
+  onCreate() {
+    console.log('Muse onCreate')
+  },
+  onShow() {
+    console.log('Muse onShow')
+  },
+  onHide() {
+    console.log('Muse onHide')
+  },
+  onDestroy() {
+    console.log('Muse onDestroy')
+  },
+  onError(e) {
+    console.log('Muse onError', e)
+  },
+  util: {
+    version() {
+      return '1.0.0'
+    }
+  }
+}
+</script>

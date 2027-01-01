@@ -1,0 +1,91 @@
+{
+  "chunkBytes": 512,
+  "frame": {
+    "v": 1,
+    "id": "p-42",
+    "type": "reply",
+    "payload": {
+      "messageId": "m-1",
+      "role": "assistant",
+      "sessionId": "main",
+      "ts": 1735620000500,
+      "revision": 1,
+      "fragments": [
+        {
+          "t": "p",
+          "runs": [
+            {
+              "t": "text",
+              "s": "完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "encoded": "{\"v\":1,\"id\":\"p-42\",\"type\":\"reply\",\"payload\":{\"messageId\":\"m-1\",\"role\":\"assistant\",\"sessionId\":\"main\",\"ts\":1735620000500,\"revision\":1,\"fragments\":[{\"t\":\"p\",\"runs\":[{\"t\":\"text\",\"s\":\"完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。\"}]}]}}",
+  "split": {
+    "size": 4387,
+    "total": 9,
+    "sha": "2a0acecad4322444300d1f031c8b4e9acf5579ecbcf4661db0b3a6d017fda0e2",
+    "parts": [
+      "eyJ2IjoxLCJpZCI6InAtNDIiLCJ0eXBlIjoicmVwbHkiLCJwYXlsb2FkIjp7Im1lc3NhZ2VJZCI6Im0tMSIsInJvbGUiOiJhc3Npc3RhbnQiLCJzZXNzaW9uSWQiOiJtYWluIiwidHMiOjE3MzU2MjAwMDA1MDAsInJldmlzaW9uIjoxLCJmcmFnbWVudHMiOlt7InQiOiJwIiwicnVucyI6W3sidCI6InRleHQiLCJzIjoi5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a4=",
+      "ueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOY=",
+      "lbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI0=",
+      "5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544A=",
+      "guWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOU=",
+      "m57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoU=",
+      "5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a6M5pW05Zue5aSN5YaF5a6544CC5a4=",
+      "jOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuU=",
+      "pI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgILlrozmlbTlm57lpI3lhoXlrrnjgIIifV19XX19"
+    ]
+  },
+  "reassembly": {
+    "reversed": {
+      "statuses": [
+        "partial",
+        "partial",
+        "partial",
+        "partial",
+        "partial",
+        "partial",
+        "partial",
+        "partial",
+        "complete"
+      ],
+      "lastStatus": "complete",
+      "frameStr": "{\"v\":1,\"id\":\"p-42\",\"type\":\"reply\",\"payload\":{\"messageId\":\"m-1\",\"role\":\"assistant\",\"sessionId\":\"main\",\"ts\":1735620000500,\"revision\":1,\"fragments\":[{\"t\":\"p\",\"runs\":[{\"t\":\"text\",\"s\":\"完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。\"}]}]}}"
+    },
+    "duplicate": {
+      "statuses": [
+        "partial",
+        "duplicate",
+        "partial",
+        "partial",
+        "partial",
+        "partial",
+        "partial",
+        "partial",
+        "partial",
+        "complete"
+      ],
+      "lastStatus": "complete",
+      "frameStr": "{\"v\":1,\"id\":\"p-42\",\"type\":\"reply\",\"payload\":{\"messageId\":\"m-1\",\"role\":\"assistant\",\"sessionId\":\"main\",\"ts\":1735620000500,\"revision\":1,\"fragments\":[{\"t\":\"p\",\"runs\":[{\"t\":\"text\",\"s\":\"完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。完整回复内容。\"}]}]}}"
+    },
+    "tampered": {
+      "tamperedPartIndex": 1,
+      "tamperedPart": "RuOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOaVtOWbnuWkjeWGheWuueOAguWujOY=",
+      "lastStatus": "error",
+      "code": "checksum_mismatch"
+    },
+    "cancelLate": {
+      "first": "partial",
+      "lateStatus": "error",
+      "lateCode": "cancelled"
+    },
+    "oversized": {
+      "status": "error",
+      "code": "payload_too_large"
+    }
+  }
+}

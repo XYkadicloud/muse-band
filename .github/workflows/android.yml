@@ -1,0 +1,139 @@
+name: build-android-apk
+
+on:
+  push:
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Python 3.12 (Chaquopy buildPython)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK platform 37.2 and build-tools 37.0.0
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+
+      - name: Set up Gradle 9.9.4
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+
+      - name: Check toolchain and embedded Python core
+        run: |
+          java -version
+          python3.12 --version || python3 --version
+          gradle --version
+          if [ ! -d app/src/main/python/muse_sync ]; then
+            echo "::error::android/app/src/main/python/muse_sync is missing (Python bridge core not present)"
+            exit 1
+          fi
+          find app/src/main/python -maxdepth 3 -name '*.py' | sort | head -50
+          if [ ! -f app/src/main/python/muse_sync/bridge.py ]; then
+            echo "::error::android/app/src/main/python/muse_sync/bridge.py is missing"
+            exit 1
+          fi
+
+      - name: Run JVM unit tests and assemble debug APK
+        run: |
+          gradle testDebugUnitTest assembleDebug --stacktrace --no-daemon --console=plain
+
+      - name: Verify APK contents and summarize
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk/debug -maxdepth 2 -name '*.apk' | sort | head -n 1)"
+          if [ -z "${APK}" ]; then
+            echo "::error::Debug APK not found"
+            find app/build/outputs -maxdepth 4 -type f || true
+            exit 1
+          fi
+          ls -lh "${APK}"
+          sha256sum "${APK}" | tee apk.sha256
+          echo "APK_PATH=${PWD}/${APK}" >> "$GITHUB_ENV"
+
+          AAPT2="$(find "${ANDROID_HOME}/build-tools" -name aapt2 -type f 2>/dev/null | sort | tail -n 1)"
+          if [ -n "${AAPT2}" ]; then
+            "${AAPT2}" dump badging "${APK}" > apk-badging.txt || true
+            grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^application-label:" apk-badging.txt || true
+            if ! grep -q "package: name='com.museband.app'" apk-badging.txt; then
+              echo "::error::APK package name is not com.museband.app"
+              head -40 apk-badging.txt || true
+              exit 1
+            fi
+          else
+            echo "aapt2 not found; skip badging check"
+          fi
+
+          python3 - <<'PY'
+          import glob, hashlib, os, sys, zipfile
+
+          apks = sorted(glob.glob('app/build/outputs/apk/debug/*.apk'))
+          if not apks:
+              print('no apk', file=sys.stderr)
+              sys.exit(1)
+          path = apks[0]
+          with zipfile.ZipFile(path) as z:
+              names = z.namelist()
+          print('APK:', path, os.path.getsize(path), 'bytes', len(names), 'entries')
+          print('sha256:', hashlib.sha256(open(path, 'rb').read()).hexdigest())
+          has_arm64 = any(n.startswith('lib/arm64-v8a/') and n.endswith('.so') for n in names)
+          has_x86_64 = any(n.startswith('lib/x86_64/') and n.endswith('.so') for n in names)
+          has_chaquopy = any('chaquopy' in n.lower() for n in names)
+          has_python_assets = any(n.startswith('assets/chaquopy/') for n in names) or any('muse_sync' in n for n in names)
+          print('arm64 native:', has_arm64, 'x86_64 native:', has_x86_64,
+                'chaquopy entries:', has_chaquopy, 'python assets:', has_python_assets)
+          print('sample chaquopy entries:', [n for n in names if 'chaquopy' in n.lower()][:8])
+          if not has_arm64:
+              print('::error::APK missing arm64-v8a native libs (Chaquopy runtime not packaged?)')
+              sys.exit(1)
+          if not has_chaquopy:
+              print('::error::APK missing Chaquopy entries')
+              sys.exit(1)
+          if not has_python_assets:
+              print('::error::APK missing embedded Python/muse_sync assets')
+              sys.exit(1)
+          PY
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: muse-sync-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-reports
+          path: |
+            android/app/build/reports/tests/testDebugUnitTest/
+            android/app/build/test-results/testDebugUnitTest/
+          if-no-files-found: ignore

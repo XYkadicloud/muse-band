@@ -1,0 +1,659 @@
+{
+  "protoVersion": 1,
+  "frameTypes": [
+    "hello",
+    "hello_ack",
+    "ping",
+    "pong",
+    "chunk",
+    "chunk_ack",
+    "ack",
+    "err",
+    "send",
+    "reply",
+    "status",
+    "sync",
+    "sync_ack",
+    "approval_req",
+    "approval_res",
+    "approval_done",
+    "data",
+    "theme",
+    "action",
+    "history_req",
+    "history",
+    "code_req",
+    "code",
+    "img_req",
+    "img",
+    "cancel"
+  ],
+  "priorityTypes": [
+    "hello",
+    "hello_ack",
+    "ping",
+    "pong",
+    "err",
+    "approval_req",
+    "approval_res",
+    "approval_done",
+    "chunk_ack",
+    "ack"
+  ],
+  "err": {
+    "VERSION_INCOMPATIBLE": "version_incompatible",
+    "PAYLOAD_TOO_LARGE": "payload_too_large",
+    "TIMEOUT": "timeout",
+    "OFFLINE": "offline",
+    "REJECTED": "rejected",
+    "STALE": "stale",
+    "BAD_FRAME": "bad_frame",
+    "CHECKSUM": "checksum_mismatch",
+    "UNSUPPORTED": "unsupported"
+  },
+  "frames": [
+    {
+      "name": "hello_phone",
+      "frame": {
+        "v": 1,
+        "id": "p-1",
+        "type": "hello",
+        "payload": {
+          "version": 1,
+          "role": "phone",
+          "appVersion": "1.0.0",
+          "deviceId": "phone-device",
+          "caps": {
+            "fragments": true,
+            "maxSegChars": 400
+          }
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-1\",\"type\":\"hello\",\"payload\":{\"version\":1,\"role\":\"phone\",\"appVersion\":\"1.0.0\",\"deviceId\":\"phone-device\",\"caps\":{\"fragments\":true,\"maxSegChars\":400}}}",
+      "decodeOk": true
+    },
+    {
+      "name": "hello_ack_band",
+      "frame": {
+        "v": 1,
+        "id": "b-1",
+        "type": "hello_ack",
+        "payload": {
+          "version": 1,
+          "role": "band",
+          "appVersion": "1.0.0",
+          "deviceId": "band-device",
+          "caps": {
+            "fragments": true,
+            "maxSegChars": 400
+          }
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"b-1\",\"type\":\"hello_ack\",\"payload\":{\"version\":1,\"role\":\"band\",\"appVersion\":\"1.0.0\",\"deviceId\":\"band-device\",\"caps\":{\"fragments\":true,\"maxSegChars\":400}}}",
+      "decodeOk": true
+    },
+    {
+      "name": "ping",
+      "frame": {
+        "v": 1,
+        "id": "b-2",
+        "type": "ping",
+        "payload": {
+          "seq": 1,
+          "t": 1735620000000
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"b-2\",\"type\":\"ping\",\"payload\":{\"seq\":1,\"t\":1735620000000}}",
+      "decodeOk": true
+    },
+    {
+      "name": "pong",
+      "frame": {
+        "v": 1,
+        "id": "p-2",
+        "type": "pong",
+        "payload": {
+          "seq": 1,
+          "t": 1735620000012
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-2\",\"type\":\"pong\",\"payload\":{\"seq\":1,\"t\":1735620000012}}",
+      "decodeOk": true
+    },
+    {
+      "name": "send_small",
+      "frame": {
+        "v": 1,
+        "id": "b-3",
+        "type": "send",
+        "payload": {
+          "clientMsgId": "c-1",
+          "sessionId": "main",
+          "text": "帮我看看 MC 服务器还活着吗",
+          "ts": 1735620000000
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"b-3\",\"type\":\"send\",\"payload\":{\"clientMsgId\":\"c-1\",\"sessionId\":\"main\",\"text\":\"帮我看看 MC 服务器还活着吗\",\"ts\":1735620000000}}",
+      "decodeOk": true
+    },
+    {
+      "name": "reply_small",
+      "frame": {
+        "v": 1,
+        "id": "p-3",
+        "type": "reply",
+        "payload": {
+          "messageId": "m-1",
+          "role": "assistant",
+          "sessionId": "main",
+          "ts": 1735620000500,
+          "revision": 1,
+          "fragments": [
+            {
+              "t": "p",
+              "runs": [
+                {
+                  "t": "text",
+                  "s": "活着。"
+                }
+              ]
+            }
+          ],
+          "clientMsgId": "c-1"
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-3\",\"type\":\"reply\",\"payload\":{\"messageId\":\"m-1\",\"role\":\"assistant\",\"sessionId\":\"main\",\"ts\":1735620000500,\"revision\":1,\"fragments\":[{\"t\":\"p\",\"runs\":[{\"t\":\"text\",\"s\":\"活着。\"}]}],\"clientMsgId\":\"c-1\"}}",
+      "decodeOk": true
+    },
+    {
+      "name": "status_thinking",
+      "frame": {
+        "v": 1,
+        "id": "p-4",
+        "type": "status",
+        "payload": {
+          "state": "thinking",
+          "sessionId": "main"
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-4\",\"type\":\"status\",\"payload\":{\"state\":\"thinking\",\"sessionId\":\"main\"}}",
+      "decodeOk": true
+    },
+    {
+      "name": "status_replying",
+      "frame": {
+        "v": 1,
+        "id": "p-5",
+        "type": "status",
+        "payload": {
+          "state": "replying",
+          "sessionId": "main"
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-5\",\"type\":\"status\",\"payload\":{\"state\":\"replying\",\"sessionId\":\"main\"}}",
+      "decodeOk": true
+    },
+    {
+      "name": "status_searching",
+      "frame": {
+        "v": 1,
+        "id": "p-6",
+        "type": "status",
+        "payload": {
+          "state": "searching",
+          "sessionId": "main"
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-6\",\"type\":\"status\",\"payload\":{\"state\":\"searching\",\"sessionId\":\"main\"}}",
+      "decodeOk": true
+    },
+    {
+      "name": "history_req",
+      "frame": {
+        "v": 1,
+        "id": "b-4",
+        "type": "history_req",
+        "payload": {
+          "sessionId": "main",
+          "limit": 20
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"b-4\",\"type\":\"history_req\",\"payload\":{\"sessionId\":\"main\",\"limit\":20}}",
+      "decodeOk": true
+    },
+    {
+      "name": "history",
+      "frame": {
+        "v": 1,
+        "id": "p-7",
+        "type": "history",
+        "payload": {
+          "sessionId": "main",
+          "messages": [
+            {
+              "id": "m-1",
+              "role": "assistant",
+              "ts": 1735620000500,
+              "revision": 1,
+              "fragments": [
+                {
+                  "t": "p",
+                  "runs": [
+                    {
+                      "t": "text",
+                      "s": "活着。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "hasOlder": false,
+          "revision": 1
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-7\",\"type\":\"history\",\"payload\":{\"sessionId\":\"main\",\"messages\":[{\"id\":\"m-1\",\"role\":\"assistant\",\"ts\":1735620000500,\"revision\":1,\"fragments\":[{\"t\":\"p\",\"runs\":[{\"t\":\"text\",\"s\":\"活着。\"}]}]}],\"hasOlder\":false,\"revision\":1}}",
+      "decodeOk": true
+    },
+    {
+      "name": "code_req",
+      "frame": {
+        "v": 1,
+        "id": "b-5",
+        "type": "code_req",
+        "payload": {
+          "codeId": "m-1-code-1",
+          "messageId": "m-1",
+          "offset": 0,
+          "limit": 400
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"b-5\",\"type\":\"code_req\",\"payload\":{\"codeId\":\"m-1-code-1\",\"messageId\":\"m-1\",\"offset\":0,\"limit\":400}}",
+      "decodeOk": true
+    },
+    {
+      "name": "code",
+      "frame": {
+        "v": 1,
+        "id": "p-8",
+        "type": "code",
+        "payload": {
+          "codeId": "m-1-code-1",
+          "messageId": "m-1",
+          "lang": "go",
+          "offset": 0,
+          "chars": 12,
+          "totalChars": 12,
+          "text": "func main() {}",
+          "eof": true
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-8\",\"type\":\"code\",\"payload\":{\"codeId\":\"m-1-code-1\",\"messageId\":\"m-1\",\"lang\":\"go\",\"offset\":0,\"chars\":12,\"totalChars\":12,\"text\":\"func main() {}\",\"eof\":true}}",
+      "decodeOk": true
+    },
+    {
+      "name": "img_req",
+      "frame": {
+        "v": 1,
+        "id": "b-6",
+        "type": "img_req",
+        "payload": {
+          "imageId": "m-1-img-1",
+          "messageId": "m-1"
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"b-6\",\"type\":\"img_req\",\"payload\":{\"imageId\":\"m-1-img-1\",\"messageId\":\"m-1\"}}",
+      "decodeOk": true
+    },
+    {
+      "name": "img",
+      "frame": {
+        "v": 1,
+        "id": "p-9",
+        "type": "img",
+        "payload": {
+          "imageId": "m-1-img-1",
+          "mime": "image/png",
+          "width": 50,
+          "height": 50,
+          "bytes": 4,
+          "data": "iVBORw==",
+          "revision": 1
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-9\",\"type\":\"img\",\"payload\":{\"imageId\":\"m-1-img-1\",\"mime\":\"image/png\",\"width\":50,\"height\":50,\"bytes\":4,\"data\":\"iVBORw==\",\"revision\":1}}",
+      "decodeOk": true
+    },
+    {
+      "name": "approval_req",
+      "frame": {
+        "v": 1,
+        "id": "p-10",
+        "type": "approval_req",
+        "payload": {
+          "approvalId": "ap-1",
+          "kind": "run",
+          "title": "运行命令",
+          "target": "ssh 手机服务器",
+          "detail": "重启 dsh 服务",
+          "options": [
+            {
+              "id": "once",
+              "label": "仅这次允许",
+              "style": "primary"
+            },
+            {
+              "id": "always",
+              "label": "始终允许",
+              "style": "ghost"
+            },
+            {
+              "id": "deny",
+              "label": "拒绝",
+              "style": "danger"
+            }
+          ],
+          "timeoutSec": 60,
+          "ts": 1735620000000,
+          "sessionId": "main"
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-10\",\"type\":\"approval_req\",\"payload\":{\"approvalId\":\"ap-1\",\"kind\":\"run\",\"title\":\"运行命令\",\"target\":\"ssh 手机服务器\",\"detail\":\"重启 dsh 服务\",\"options\":[{\"id\":\"once\",\"label\":\"仅这次允许\",\"style\":\"primary\"},{\"id\":\"always\",\"label\":\"始终允许\",\"style\":\"ghost\"},{\"id\":\"deny\",\"label\":\"拒绝\",\"style\":\"danger\"}],\"timeoutSec\":60,\"ts\":1735620000000,\"sessionId\":\"main\"}}",
+      "decodeOk": true
+    },
+    {
+      "name": "approval_res",
+      "frame": {
+        "v": 1,
+        "id": "b-7",
+        "type": "approval_res",
+        "payload": {
+          "approvalId": "ap-1",
+          "decision": "once",
+          "by": "band",
+          "ts": 1735620002000
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"b-7\",\"type\":\"approval_res\",\"payload\":{\"approvalId\":\"ap-1\",\"decision\":\"once\",\"by\":\"band\",\"ts\":1735620002000}}",
+      "decodeOk": true
+    },
+    {
+      "name": "approval_done",
+      "frame": {
+        "v": 1,
+        "id": "p-11",
+        "type": "approval_done",
+        "payload": {
+          "approvalId": "ap-1",
+          "decision": "once",
+          "by": "band",
+          "ts": 1735620002100,
+          "reason": "resolved"
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-11\",\"type\":\"approval_done\",\"payload\":{\"approvalId\":\"ap-1\",\"decision\":\"once\",\"by\":\"band\",\"ts\":1735620002100,\"reason\":\"resolved\"}}",
+      "decodeOk": true
+    },
+    {
+      "name": "sync_band",
+      "frame": {
+        "v": 1,
+        "id": "b-8",
+        "type": "sync",
+        "payload": {
+          "ts": 1735620003000,
+          "pending": [
+            "c-2"
+          ],
+          "lastMessageId": "m-1",
+          "dataRevs": {
+            "feed": 3,
+            "goals": 1,
+            "today": 1,
+            "spaces": 2,
+            "docs": 1
+          },
+          "approvals": [
+            "ap-1"
+          ],
+          "themeRev": 2,
+          "avatarRev": 1
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"b-8\",\"type\":\"sync\",\"payload\":{\"ts\":1735620003000,\"pending\":[\"c-2\"],\"lastMessageId\":\"m-1\",\"dataRevs\":{\"feed\":3,\"goals\":1,\"today\":1,\"spaces\":2,\"docs\":1},\"approvals\":[\"ap-1\"],\"themeRev\":2,\"avatarRev\":1}}",
+      "decodeOk": true
+    },
+    {
+      "name": "sync_ack_phone",
+      "frame": {
+        "v": 1,
+        "id": "p-12",
+        "type": "sync_ack",
+        "payload": {
+          "ts": 1735620003100,
+          "delivered": [],
+          "unknown": [
+            "c-2"
+          ],
+          "pendingApprovals": [],
+          "dataRevs": {
+            "feed": 3,
+            "goals": 1,
+            "today": 1,
+            "spaces": 2,
+            "docs": 1
+          },
+          "themeRev": 2,
+          "avatarRev": 1,
+          "serverTs": 1735620003100
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-12\",\"type\":\"sync_ack\",\"payload\":{\"ts\":1735620003100,\"delivered\":[],\"unknown\":[\"c-2\"],\"pendingApprovals\":[],\"dataRevs\":{\"feed\":3,\"goals\":1,\"today\":1,\"spaces\":2,\"docs\":1},\"themeRev\":2,\"avatarRev\":1,\"serverTs\":1735620003100}}",
+      "decodeOk": true
+    },
+    {
+      "name": "data_feed_delta",
+      "frame": {
+        "v": 1,
+        "id": "p-13",
+        "type": "data",
+        "payload": {
+          "board": "feed",
+          "mode": "delta",
+          "revision": 4,
+          "updatedAt": "2026-12-31T12:00:00+08:00",
+          "items": [
+            {
+              "id": "f1",
+              "title": "新动态",
+              "summary": "摘要",
+              "time": "今天 09:20",
+              "fragments": [
+                {
+                  "t": "p",
+                  "runs": [
+                    {
+                      "t": "text",
+                      "s": "正文"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "removedIds": []
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-13\",\"type\":\"data\",\"payload\":{\"board\":\"feed\",\"mode\":\"delta\",\"revision\":4,\"updatedAt\":\"2026-12-31T12:00:00+08:00\",\"items\":[{\"id\":\"f1\",\"title\":\"新动态\",\"summary\":\"摘要\",\"time\":\"今天 09:20\",\"fragments\":[{\"t\":\"p\",\"runs\":[{\"t\":\"text\",\"s\":\"正文\"}]}]}],\"removedIds\":[]}}",
+      "decodeOk": true
+    },
+    {
+      "name": "theme",
+      "frame": {
+        "v": 1,
+        "id": "p-14",
+        "type": "theme",
+        "payload": {
+          "themeColor": "#ff6688",
+          "assistantName": "千石ユノ",
+          "avatar": {
+            "mime": "image/png",
+            "width": 50,
+            "height": 50,
+            "bytes": 4,
+            "data": "iVBORw==",
+            "rev": 1
+          },
+          "avatarRev": 1,
+          "revision": 2,
+          "updatedAt": "2026-12-31T12:00:00+08:00"
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-14\",\"type\":\"theme\",\"payload\":{\"themeColor\":\"#ff6688\",\"assistantName\":\"千石ユノ\",\"avatar\":{\"mime\":\"image/png\",\"width\":50,\"height\":50,\"bytes\":4,\"data\":\"iVBORw==\",\"rev\":1},\"avatarRev\":1,\"revision\":2,\"updatedAt\":\"2026-12-31T12:00:00+08:00\"}}",
+      "decodeOk": true
+    },
+    {
+      "name": "action",
+      "frame": {
+        "v": 1,
+        "id": "b-9",
+        "type": "action",
+        "payload": {
+          "spaceId": "minecraft-server-board",
+          "rev": 12,
+          "actionId": "refresh-status",
+          "kind": "message",
+          "payload": "请核实服务器状态",
+          "ts": 1735620004000
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"b-9\",\"type\":\"action\",\"payload\":{\"spaceId\":\"minecraft-server-board\",\"rev\":12,\"actionId\":\"refresh-status\",\"kind\":\"message\",\"payload\":\"请核实服务器状态\",\"ts\":1735620004000}}",
+      "decodeOk": true
+    },
+    {
+      "name": "cancel",
+      "frame": {
+        "v": 1,
+        "id": "p-15",
+        "type": "cancel",
+        "payload": {
+          "ref": "p-42"
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-15\",\"type\":\"cancel\",\"payload\":{\"ref\":\"p-42\"}}",
+      "decodeOk": true
+    },
+    {
+      "name": "ack",
+      "frame": {
+        "v": 1,
+        "id": "p-16",
+        "type": "ack",
+        "payload": {
+          "ref": "b-3"
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-16\",\"type\":\"ack\",\"payload\":{\"ref\":\"b-3\"}}",
+      "decodeOk": true
+    },
+    {
+      "name": "chunk_ack",
+      "frame": {
+        "v": 1,
+        "id": "p-17",
+        "type": "chunk_ack",
+        "payload": {
+          "ref": "p-42",
+          "seq": 0
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-17\",\"type\":\"chunk_ack\",\"payload\":{\"ref\":\"p-42\",\"seq\":0}}",
+      "decodeOk": true
+    },
+    {
+      "name": "err",
+      "frame": {
+        "v": 1,
+        "id": "p-18",
+        "type": "err",
+        "payload": {
+          "code": "version_incompatible",
+          "got": 99,
+          "want": 1,
+          "ref": "b-99"
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-18\",\"type\":\"err\",\"payload\":{\"code\":\"version_incompatible\",\"got\":99,\"want\":1,\"ref\":\"b-99\"}}",
+      "decodeOk": true
+    },
+    {
+      "name": "chunk_single",
+      "frame": {
+        "v": 1,
+        "id": "p-19",
+        "type": "chunk",
+        "payload": {
+          "ref": "p-42",
+          "seq": 0,
+          "total": 1,
+          "size": 5,
+          "sha": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+          "data": "aGVsbG8="
+        }
+      },
+      "encoded": "{\"v\":1,\"id\":\"p-19\",\"type\":\"chunk\",\"payload\":{\"ref\":\"p-42\",\"seq\":0,\"total\":1,\"size\":5,\"sha\":\"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824\",\"data\":\"aGVsbG8=\"}}",
+      "decodeOk": true
+    }
+  ],
+  "invalidFrames": [
+    {
+      "name": "not_json",
+      "errorCode": "bad_frame",
+      "msg": "invalid json",
+      "raw": "not json"
+    },
+    {
+      "name": "json_array",
+      "errorCode": "bad_frame",
+      "msg": "frame must be an object",
+      "raw": "[]"
+    },
+    {
+      "name": "version_mismatch",
+      "errorCode": "version_incompatible",
+      "msg": "unsupported protocol version 9",
+      "raw": "{\"v\":9,\"id\":\"a\",\"type\":\"send\",\"payload\":{}}"
+    },
+    {
+      "name": "empty_id",
+      "errorCode": "bad_frame",
+      "msg": "bad frame id",
+      "raw": "{\"v\":1,\"id\":\"\",\"type\":\"send\",\"payload\":{}}"
+    },
+    {
+      "name": "long_id",
+      "errorCode": "bad_frame",
+      "msg": "bad frame id",
+      "raw": "{\"v\":1,\"id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"type\":\"send\",\"payload\":{}}"
+    },
+    {
+      "name": "unknown_type",
+      "errorCode": "bad_frame",
+      "msg": "unknown frame type bogus",
+      "raw": "{\"v\":1,\"id\":\"a\",\"type\":\"bogus\",\"payload\":{}}"
+    },
+    {
+      "name": "payload_array",
+      "errorCode": "bad_frame",
+      "msg": "payload must be an object",
+      "raw": "{\"v\":1,\"id\":\"a\",\"type\":\"send\",\"payload\":[]}"
+    },
+    {
+      "name": "oversized_raw",
+      "errorCode": "payload_too_large",
+      "msg": "raw frame too large",
+      "rawLength": 65537,
+      "fill": "x"
+    }
+  ]
+}

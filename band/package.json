@@ -1,0 +1,20 @@
+{
+  "name": "muse-band",
+  "version": "1.0.0",
+  "description": "小米手环 9 Muse 客户端（Vela 快应用）",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "build": "aiot build",
+    "build:jsc": "aiot build --enable-jsc",
+    "release": "aiot release",
+    "release:jsc": "aiot release --enable-jsc"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "aiot-toolkit": "2.0.5",
+    "@aiot-toolkit/jsc": "1.0.10"
+  }
+}

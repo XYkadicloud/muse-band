@@ -1,0 +1,3384 @@
+<import name="input-method" src="../../components/InputMethod/InputMethod.ux"></import>
+<template>
+  <div class="app" @swipe="onSwipe">
+    <!-- ===================== 主聊天 ===================== -->
+    <div if="{{page === 'chat'}}" class="page chat-page" style="{{chatRootStyle}}">
+      <div class="chat-head" style="{{chatHeadStyle}}">
+        <div class="ava-wrap" style="{{avaWrapStyle}}">
+          <image class="ava" src="{{avatarSrc}}" style="{{avaStyle}}" @error="onAvatarError"></image>
+          <div class="dot" style="{{dotStyle}}"></div>
+          <div class="headtag-wrap"><text class="headtag {{tagClass}}">{{statusText}}</text></div>
+        </div>
+      </div>
+      <div if="{{!online}}" class="offline-bar">
+        <image class="icon-sm" src="{{icons.wifiSlash}}"></image>
+        <text class="offline-text">{{offlineText}}</text>
+      </div>
+      <scroll id="chatScroll" class="chat-scroll" scroll-y="{{true}}" style="height:{{chatScrollH}}px;" scroll-bottom="{{chatScrollBottom}}">
+        <div class="msg-list">
+          <div for="{{chatBlocks}}" class="{{$item.rowClass}}">
+            <div if="{{$item.kind === 'bubble'}}" class="bubble" style="{{$item.bubbleStyle}}">
+              <div for="{{$item.frags}}" class="frag-wrap">
+                <div if="{{$item.kind === 'hr'}}" class="frag-hr" style="{{$item.style}}"></div>
+                <div elif="{{$item.kind === 'quote'}}" class="frag-row">
+                  <div class="quote-bar" style="{{$item.quoteBarStyle}}"></div>
+                  <text class="frag-text frag-flex" style="{{$item.style}}"><span for="{{$item.runs}}" class="{{$item.cls}}">{{$item.s}}</span></text>
+                </div>
+                <text else class="frag-text frag-block" style="{{$item.style}}"><span for="{{$item.runs}}" class="{{$item.cls}}">{{$item.s}}</span></text>
+              </div>
+            </div>
+            <div elif="{{$item.kind === 'card'}}" class="{{$item.cardClass}}" style="{{$item.cardStyle}}" @click="onCardClick($item)">
+              <image class="icon-card" src="{{$item.icon}}"></image>
+              <div class="phcol">
+                <text class="phtitle">{{$item.title}}</text>
+                <text if="{{$item.sub}}" class="phsub">{{$item.sub}}</text>
+              </div>
+              <image class="icon-chev" src="{{icons.chev}}"></image>
+            </div>
+            <div elif="{{$item.kind === 'opt'}}" class="{{$item.optRowClass}}">
+              <div class="optbtn" style="{{$item.style}}" @click="onOptionClick($item)"><text class="optbtn-text">{{$item.label}}</text></div>
+            </div>
+          </div>
+        </div>
+      </scroll>
+      <div if="{{!keyboard}}" class="inputbar">
+        <div class="input-hit" @click="openKeyboard"><text class="{{inputPhClass}}">{{inputPlaceholder}}</text></div>
+        <div class="send-btn" style="{{sendBtnStyle}}" @click="onSendClick"><image class="send-icon" src="{{icons.arrowUp}}"></image></div>
+      </div>
+      <div else class="draftbar">
+        <div class="draft-box"><text class="draft-text" style="{{draftTextStyle}}"><span>{{draftDisplay}}</span><span class="draft-cursor" style="{{cursorStyle}}">|</span></text></div>
+        <div class="send-btn" style="{{sendBtnStyle}}" @click="onSendClick"><image class="send-icon" src="{{icons.arrowUp}}"></image></div>
+      </div>
+      <!-- 卡片弹窗 -->
+      <div if="{{showModal}}" class="modal-mask" @click="closeCardModal">
+        <div class="modal">
+          <text class="mtitle">请在手机端查看</text>
+          <text class="mtext">卡片内容需要在手机上的 Muse 客户端查看。</text>
+          <div class="mbtn" style="{{primaryBtnStyle}}" @click="closeCardModal"><text class="mbtn-text">知道了</text></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== 侧边栏 ===================== -->
+    <div elif="{{page === 'sidebar'}}" class="page sub-page side-page">
+      <text class="side-head">{{sideName}}</text>
+      <scroll class="fill-scroll" scroll-y="{{true}}" style="height:{{sideScrollH}}px;">
+        <div class="col">
+          <div for="{{sideItems}}" class="side-item" @click="onSideClick($item.key)">
+            <image class="icon-20" src="{{$item.icon}}"></image>
+            <text class="side-label">{{$item.label}}</text>
+          </div>
+        </div>
+      </scroll>
+    </div>
+
+    <!-- ===================== 旁聊列表 ===================== -->
+    <div elif="{{page === 'sidechats'}}" class="page sub-page">
+      <div class="titlebar">
+        <div class="back-btn" @click="goBack"><image class="icon-18" src="{{icons.back}}"></image></div>
+        <text class="title-text">旁聊</text>
+      </div>
+      <scroll class="fill-scroll" scroll-y="{{true}}" style="height:{{subScrollH}}px;">
+        <div class="col">
+          <div for="{{sideChats}}" class="item-card" @click="onOpenConv($item.id)">
+            <div class="itop">
+              <text class="ititle">{{$item.title}}</text>
+              <image class="icon-12" src="{{$item.icon}}"></image>
+            </div>
+            <text class="isub">{{$item.sub}}</text>
+          </div>
+          <div class="btn-pri" style="{{primaryBtnStyle}}" @click="onNewSide"><text class="btn-pri-text">新建旁聊</text></div>
+        </div>
+      </scroll>
+    </div>
+
+    <!-- ===================== 动态列表 ===================== -->
+    <div elif="{{page === 'feed'}}" class="page sub-page">
+      <div class="titlebar">
+        <div class="back-btn" @click="goBack"><image class="icon-18" src="{{icons.back}}"></image></div>
+        <text class="title-text">动态</text>
+      </div>
+      <scroll class="fill-scroll" scroll-y="{{true}}" style="height:{{subScrollH}}px;">
+        <div class="col">
+          <div for="{{feedItems}}" class="feed-card">
+            <div class="feed-hit" @click="openFeed($idx)">
+              <text class="ftitle">{{$item.title}}</text>
+              <text class="fsum">{{$item.summary}}</text>
+              <text class="ftime">{{$item.time}}</text>
+            </div>
+            <div class="btn-pri btn-sm" style="{{primaryBtnStyle}}" @click="onDiscuss($idx)"><text class="btn-pri-text btn-sm-text">讨论</text></div>
+          </div>
+        </div>
+      </scroll>
+    </div>
+
+    <!-- ===================== 动态详情 ===================== -->
+    <div elif="{{page === 'feed-detail'}}" class="page sub-page">
+      <div class="titlebar">
+        <div class="back-btn" @click="goBack"><image class="icon-18" src="{{icons.back}}"></image></div>
+        <text class="title-text">动态</text>
+      </div>
+      <scroll class="fill-scroll" scroll-y="{{true}}" style="height:{{subScrollH}}px;">
+        <div class="col">
+          <div class="feed-card">
+            <text class="ftitle">{{feedDetailTitle}}</text>
+            <text class="ftime">{{feedDetailTime}}</text>
+          </div>
+          <div class="frag-detail">
+            <div for="{{feedFrags}}" class="frag-wrap">
+              <div if="{{$item.kind === 'hr'}}" class="frag-hr" style="{{$item.style}}"></div>
+              <div elif="{{$item.kind === 'card'}}" class="{{$item.cardClass}}" style="{{$item.cardStyle}}" @click="onFeedCard($item)">
+                <image class="icon-card" src="{{$item.icon}}"></image>
+                <div class="phcol">
+                  <text class="phtitle">{{$item.title}}</text>
+                  <text if="{{$item.sub}}" class="phsub">{{$item.sub}}</text>
+                </div>
+              </div>
+              <div elif="{{$item.kind === 'quote'}}" class="frag-row">
+                <div class="quote-bar" style="{{$item.quoteBarStyle}}"></div>
+                <text class="frag-text frag-flex" style="{{$item.style}}"><span for="{{$item.runs}}" class="{{$item.cls}}">{{$item.s}}</span></text>
+              </div>
+              <text else class="frag-text frag-block" style="{{$item.style}}"><span for="{{$item.runs}}" class="{{$item.cls}}">{{$item.s}}</span></text>
+            </div>
+          </div>
+          <div class="btn-pri" style="{{primaryBtnStyle}}" @click="onDiscussFeedDetail"><text class="btn-pri-text">讨论</text></div>
+        </div>
+      </scroll>
+    </div>
+
+    <!-- ===================== 目标 / 待办 ===================== -->
+    <div elif="{{page === 'goals'}}" class="page sub-page">
+      <div class="titlebar">
+        <div class="back-btn" @click="goBack"><image class="icon-18" src="{{icons.back}}"></image></div>
+        <text class="title-text">目标 / 待办</text>
+      </div>
+      <scroll class="fill-scroll" scroll-y="{{true}}" style="height:{{subScrollH}}px;">
+        <div class="col">
+          <text class="section-label">今日任务</text>
+          <div for="{{todayItems}}" class="item-card" @click="toggleGoal($item.id)">
+            <div class="itop">
+              <text class="ititle">{{$item.title}}</text>
+              <image class="icon-12" src="{{$item.icon}}"></image>
+            </div>
+            <text class="isub">{{$item.brief}}</text>
+            <text if="{{$item.open}}" class="idetail">{{$item.detail}}</text>
+          </div>
+          <text class="section-label">目标</text>
+          <div for="{{goalItems}}" class="item-card" @click="toggleGoal($item.id)">
+            <div class="itop">
+              <text class="ititle">{{$item.title}}</text>
+              <image class="icon-12" src="{{$item.icon}}"></image>
+            </div>
+            <text class="isub">{{$item.brief}}</text>
+            <text if="{{$item.open}}" class="idetail">{{$item.detail}}</text>
+          </div>
+          <text class="about-text">只读查看 · 不在手环上修改</text>
+        </div>
+      </scroll>
+    </div>
+
+    <!-- ===================== 空间列表 ===================== -->
+    <div elif="{{page === 'spaces'}}" class="page sub-page">
+      <div class="titlebar">
+        <div class="back-btn" @click="goBack"><image class="icon-18" src="{{icons.back}}"></image></div>
+        <text class="title-text">空间</text>
+      </div>
+      <scroll class="fill-scroll" scroll-y="{{true}}" style="height:{{subScrollH}}px;">
+        <div class="col">
+          <div for="{{spaceList}}" class="item-card" @click="openSpace($idx)">
+            <div class="itop">
+              <text class="ititle">{{$item.title}}</text>
+              <image class="icon-12" src="{{$item.icon}}"></image>
+            </div>
+            <text class="isub">{{$item.summary}}</text>
+            <text class="isub meta-line">{{$item.meta}}</text>
+          </div>
+        </div>
+      </scroll>
+    </div>
+
+    <!-- ===================== 空间视图 ===================== -->
+    <div elif="{{page === 'space-view'}}" class="page sub-page">
+      <div class="space-head">
+        <div class="back-btn back-sm" @click="goBack"><image class="icon-16" src="{{icons.back}}"></image></div>
+        <text class="space-title">{{spaceTitle}}</text>
+      </div>
+      <div class="space-meta"><text class="space-meta-text">{{spaceMeta}}</text></div>
+      <scroll class="fill-scroll" scroll-y="{{true}}" style="height:{{spaceScrollH}}px;">
+        <div class="col">
+          <div for="{{spaceItems}}" class="sp-item">
+            <div if="{{$item.type === 'cardHead'}}" class="sp-card-head" style="{{$item.headStyle}}">
+              <text class="sp-card-t">{{$item.title}}</text>
+            </div>
+            <text elif="{{$item.type === 'heading'}}" class="sp-heading" style="{{$item.style}}">{{$item.text}}</text>
+            <text elif="{{$item.type === 'text'}}" style="{{$item.style}}">{{$item.text}}</text>
+            <div elif="{{$item.type === 'big'}}" class="sp-big" style="{{$item.childStyle}}">
+              <text style="{{$item.valueStyle}}">{{$item.value}}</text>
+              <text if="{{$item.label}}" style="{{$item.labelStyle}}">{{$item.label}}</text>
+            </div>
+            <div elif="{{$item.type === 'kv'}}" class="sp-kv" style="{{$item.childStyle}}">
+              <text class="sp-kv-k">{{$item.k}}</text>
+              <text class="sp-kv-v" style="{{$item.vStyle}}">{{$item.v}}</text>
+            </div>
+            <div elif="{{$item.type === 'row'}}" class="sp-row" style="{{$item.style}}" @click="onSpaceAction($item)">
+              <div class="sp-row-l">
+                <text class="sp-row-t">{{$item.title}}</text>
+                <text if="{{$item.sub}}" class="sp-row-s">{{$item.sub}}</text>
+              </div>
+              <div class="sp-row-r">
+                <text class="sp-row-v">{{$item.value}}</text>
+                <image class="icon-12" src="{{$item.icon}}"></image>
+              </div>
+            </div>
+            <div elif="{{$item.type === 'progress'}}" class="sp-prog" style="{{$item.childStyle}}">
+              <div class="sp-prog-head">
+                <text class="sp-prog-l">{{$item.label}}</text>
+                <text class="sp-prog-v">{{$item.valueText}}</text>
+              </div>
+              <progress percent="{{$item.percent}}" style="{{$item.barStyle}}"></progress>
+            </div>
+            <div elif="{{$item.type === 'bar'}}" class="sp-prog" style="{{$item.childStyle}}">
+              <div class="sp-prog-head">
+                <text class="sp-prog-l">{{$item.label}}</text>
+                <text class="sp-prog-v">{{$item.valueText}}</text>
+              </div>
+              <progress percent="{{$item.percent}}" style="{{$item.barStyle}}"></progress>
+            </div>
+            <div elif="{{$item.type === 'divider'}}" style="{{$item.style}}"></div>
+            <div elif="{{$item.type === 'button'}}" class="sp-btn" style="{{$item.style}}" @click="onSpaceAction($item)">
+              <text class="sp-btn-t">{{$item.label}}</text>
+            </div>
+            <div elif="{{$item.type === 'toggle'}}" class="sp-toggle" style="{{$item.style}}" @click="onSpaceAction($item)">
+              <text class="sp-toggle-l">{{$item.label}}</text>
+              <div class="sp-track" style="{{$item.trackStyle}}"><div class="sp-knob" style="{{$item.knobStyle}}"></div></div>
+            </div>
+          </div>
+        </div>
+      </scroll>
+    </div>
+
+    <!-- ===================== 资源库 ===================== -->
+    <div elif="{{page === 'library'}}" class="page sub-page">
+      <div class="titlebar">
+        <div class="back-btn" @click="goBack"><image class="icon-18" src="{{icons.back}}"></image></div>
+        <text class="title-text">资源库</text>
+      </div>
+      <scroll class="fill-scroll" scroll-y="{{true}}" style="height:{{subScrollH}}px;">
+        <div class="col">
+          <div for="{{imageRows}}" class="lib-row">
+            <div for="{{$item}}" class="lib-thumb" @click="onOpenImageItem($item)">
+              <div class="lib-ph"><image class="lib-img" src="{{$item.src}}"></image></div>
+              <text class="lib-tt">{{$item.title}}</text>
+              <text class="lib-ss">{{$item.size}}</text>
+            </div>
+          </div>
+          <text class="section-label">文档</text>
+          <div for="{{libDocs}}" class="doc-card" @click="onOpenDoc($idx)">
+            <image class="icon-20" src="{{$item.icon}}"></image>
+            <div class="dc">
+              <text class="dt">{{$item.title}}</text>
+              <text class="ds">{{$item.sub}}</text>
+            </div>
+            <image class="icon-12" src="{{$item.chevron}}"></image>
+          </div>
+        </div>
+      </scroll>
+    </div>
+
+    <!-- ===================== 文档阅读 ===================== -->
+    <div elif="{{page === 'doc-reader'}}" class="page sub-page">
+      <div class="doc-head">
+        <div class="back-btn back-sm" @click="goBack"><image class="icon-16" src="{{icons.back}}"></image></div>
+        <text class="doc-title">{{docTitle}}</text>
+        <div class="back-btn back-sm" @click="toggleToc"><image class="icon-16" src="{{icons.list}}"></image></div>
+      </div>
+      <div class="doc-meta">
+        <text class="doc-meta-text">{{docMeta}}</text>
+        <div class="doc-bm" @click="toggleBookmark"><image class="icon-16" src="{{docBookmarkIcon}}"></image></div>
+      </div>
+      <scroll id="docScroll" class="fill-scroll" scroll-y="{{true}}" style="height:{{docScrollH}}px;">
+        <div class="col">
+          <div for="{{docFrags}}" class="frag-wrap">
+            <div if="{{$item.kind === 'hr'}}" class="frag-hr" style="{{$item.style}}"></div>
+            <div elif="{{$item.kind === 'card'}}" class="{{$item.cardClass}}" style="{{$item.cardStyle}}" @click="onDocCard($item)">
+              <image class="icon-card" src="{{$item.icon}}"></image>
+              <div class="phcol">
+                <text class="phtitle">{{$item.title}}</text>
+                <text if="{{$item.sub}}" class="phsub">{{$item.sub}}</text>
+              </div>
+            </div>
+            <div elif="{{$item.kind === 'quote'}}" class="frag-row">
+              <div class="quote-bar" style="{{$item.quoteBarStyle}}"></div>
+              <text class="frag-text frag-flex" style="{{$item.style}}"><span for="{{$item.runs}}" class="{{$item.cls}}">{{$item.s}}</span></text>
+            </div>
+            <text else class="frag-text frag-block" style="{{$item.style}}"><span for="{{$item.runs}}" class="{{$item.cls}}">{{$item.s}}</span></text>
+          </div>
+        </div>
+      </scroll>
+      <div class="doc-nav">
+        <div class="doc-nav-btn" style="{{docPrevStyle}}" @click="docPrev"><text class="doc-nav-text">上一章</text></div>
+        <div class="doc-nav-btn" style="{{docNextStyle}}" @click="docNext"><text class="doc-nav-text">下一章</text></div>
+      </div>
+      <div if="{{toc}}" class="toc-mask">
+        <div class="toc-panel">
+          <text class="toc-title">{{tocTitle}}</text>
+          <scroll class="toc-scroll" scroll-y="{{true}}" style="height:{{tocScrollH}}px;">
+            <div class="col">
+              <div for="{{docChapters}}" class="toc-item" style="{{$item.style}}" @click="onTocSelect($idx)"><text class="toc-item-text" style="{{$item.style}}">{{$item.title}}</text></div>
+            </div>
+          </scroll>
+          <div class="btn-sec" @click="toggleToc"><text class="btn-sec-text">关闭</text></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== 设置 ===================== -->
+    <div elif="{{page === 'settings'}}" class="page sub-page">
+      <div class="titlebar">
+        <div class="back-btn" @click="goBack"><image class="icon-18" src="{{icons.back}}"></image></div>
+        <text class="title-text">设置</text>
+      </div>
+      <scroll class="fill-scroll" scroll-y="{{true}}" style="height:{{subScrollH}}px;">
+        <div class="col">
+          <text class="section-label">字号</text>
+          <div class="seg">
+            <div for="{{sizeItems}}" class="seg-item" style="{{$item.style}}" @click="onSetSize($item.key)"><text class="seg-text" style="{{$item.style}}">{{$item.label}}</text></div>
+          </div>
+          <text class="section-label">批准震动</text>
+          <div class="seg">
+            <div for="{{vibItems}}" class="seg-item" style="{{$item.style}}" @click="onSetVib($item.key)"><text class="seg-text" style="{{$item.style}}">{{$item.label}}</text></div>
+          </div>
+          <text class="section-label">主题色</text>
+          <div class="dots">
+            <div for="{{dots}}" class="dot-ring" style="{{$item.ringStyle}}" @click="onSetTheme($item.key)">
+              <div class="dot-color" style="{{$item.dotStyle}}"></div>
+            </div>
+          </div>
+          <div class="set-row" @click="openDiagnostics">
+            <image class="icon-20" src="{{diagIcon}}"></image>
+            <div class="set-col">
+              <text class="set-t">连接诊断</text>
+              <text class="set-s">{{diagSub}}</text>
+            </div>
+            <image class="icon-12" src="{{icons.chev}}"></image>
+          </div>
+          <text class="about-text">{{about1}}</text>
+          <text class="about-text">{{about2}}</text>
+        </div>
+      </scroll>
+    </div>
+
+    <!-- ===================== 连接诊断 ===================== -->
+    <div elif="{{page === 'diagnostics'}}" class="page sub-page">
+      <div class="titlebar">
+        <div class="back-btn" @click="goBack"><image class="icon-18" src="{{icons.back}}"></image></div>
+        <text class="title-text">连接诊断</text>
+      </div>
+      <div class="diag-status">
+        <div class="diag-row1">
+          <div class="diag-dot" style="{{diagDotStyle}}"></div>
+          <text class="diag-status-text">{{diagStatusText}}</text>
+        </div>
+        <text class="diag-detail">{{diagDetail}}</text>
+        <text class="diag-stats">{{diagStatsText}}</text>
+      </div>
+      <text class="section-label">最近活动（内容脱敏）</text>
+      <scroll class="fill-scroll" scroll-y="{{true}}" style="height:{{diagScrollH}}px;">
+        <div class="col">
+          <div for="{{diagItems}}" class="diag-item">
+            <image class="icon-12" src="{{$item.dirIcon}}"></image>
+            <text class="diag-ty">{{$item.type}}</text>
+            <text class="diag-by">{{$item.bytes}}</text>
+            <text class="diag-lt">{{$item.latency}}</text>
+          </div>
+          <text if="{{diagItems.length === 0}}" class="diag-empty">{{diagEmptyText}}</text>
+        </div>
+      </scroll>
+      <div class="btn-pri" style="{{reconnectStyle}}" @click="onReconnect"><text class="btn-pri-text">重新连接</text></div>
+    </div>
+
+    <!-- ===================== 批准页 ===================== -->
+    <div elif="{{page === 'approval'}}" class="page approval-page">
+      <div class="ap-top">
+        <image class="icon-16" src="{{approvalWarningIcon}}"></image>
+        <text class="ap-top-text">需要批准</text>
+      </div>
+      <text class="ap-title">{{approvalTitle}}</text>
+      <div class="ap-card">
+        <text class="ap-card-t">{{approvalTarget}}</text>
+        <text class="ap-card-s">{{approvalDetail}}</text>
+      </div>
+      <text class="ap-note">批准到达时震动提醒，普通消息不震。任一端处理后其他端同步消失，超时默认拒绝。</text>
+      <text class="ap-timer">{{approvalTimerText}}</text>
+      <div class="ap-spacer"></div>
+      <div class="ap-actions">
+        <div for="{{approvalOptions}}" class="ap-btn" style="{{$item.style}}" @click="onApprove($item)">
+          <text class="ap-btn-text" style="{{$item.textStyle}}">{{$item.label}}</text>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== 代码全屏 ===================== -->
+    <div elif="{{page === 'code'}}" class="page code-page">
+      <div class="code-head">
+        <div class="back-btn back-sm" @click="goBack"><image class="icon-16" src="{{icons.x}}"></image></div>
+        <text class="code-title">代码</text>
+      </div>
+      <text class="code-meta">{{codeMeta}}</text>
+      <scroll class="fill-scroll" scroll-y="{{true}}" style="height:{{codeScrollH}}px;">
+        <div class="col">
+          <text if="{{codeEmpty}}" class="code-empty">{{codeEmptyText}}</text>
+          <text for="{{codeLines}}" class="code-line">{{$item.text}}</text>
+        </div>
+      </scroll>
+    </div>
+
+    <!-- ===================== 图片查看 ===================== -->
+    <div elif="{{page === 'image'}}" class="page code-page">
+      <div class="code-head">
+        <div class="back-btn back-sm" @click="goBack"><image class="icon-16" src="{{icons.x}}"></image></div>
+        <text class="code-title">图片</text>
+      </div>
+      <div class="img-body">
+        <div if="{{imageState === 'waiting'}}" class="img-wait">
+          <image class="icon-32" src="{{imageWaitIcon}}"></image>
+        </div>
+        <image elif="{{imageState === 'loaded'}}" class="img-preview" src="{{imageSrc}}" @error="onImageError"></image>
+        <div elif="{{imageState === 'failed'}}" class="img-wait">
+          <image class="icon-32" src="{{imageWarnIcon}}"></image>
+        </div>
+        <text if="{{imageState === 'waiting'}}" class="img-cap">等待手机传输</text>
+        <text elif="{{imageState === 'loaded'}}" class="img-cap">{{imageTitle}}</text>
+        <text else class="img-cap">图片加载失败</text>
+        <text if="{{imageState === 'waiting'}}" class="img-sub">低清图 · 约 20KB/s 链路</text>
+        <text elif="{{imageState === 'loaded'}}" class="img-sub">{{imageSub}}</text>
+        <text else class="img-sub">请确认手机同步器在线后重试</text>
+        <div if="{{imageState === 'failed'}}" class="img-retry" @click="onImageRetry"><text class="img-retry-text">重试</text></div>
+      </div>
+    </div>
+
+    <!-- ===================== 退出确认弹窗 ===================== -->
+    <div if="{{exitModal}}" class="modal-mask" @click="closeExitModal">
+      <div class="modal">
+        <text class="mtitle">退出应用？</text>
+        <text class="mtext">退出后手环端停止运行，新回复将通过手机通知提醒。</text>
+        <div class="mbtn" style="{{primaryBtnStyle}}" @click="onExitConfirm"><text class="mbtn-text">退出</text></div>
+        <div class="mbtn mbtn-cancel" @click="closeExitModal"><text class="mbtn-text">取消</text></div>
+      </div>
+    </div>
+
+    <input-method
+      hide="{{hideKb}}"
+      keyboardtype="QWERTY"
+      maxlength="5"
+      vibratemode=""
+      screentype="pill-shaped"
+      @visibility-change="onKbVisibility"
+      @key-down="onKbKeyDown"
+      @delete="onKbDelete"
+      @complete="onKbComplete"
+    ></input-method>
+  </div>
+</template>
+
+<style>
+.app {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  flex-direction: column;
+  background-color: #000000;
+}
+.page {
+  width: 100%;
+  height: 490px;
+  flex-direction: column;
+  background-color: #000000;
+}
+.sub-page {
+  padding: 42px 16px 28px 16px;
+}
+.side-page {
+  padding: 28px 16px 28px 16px;
+}
+.chat-page {
+  padding: 28px 16px 28px 16px;
+  position: relative;
+}
+.fill-scroll {
+  width: 100%;
+}
+.col {
+  width: 100%;
+  flex-direction: column;
+}
+/* icons */
+.icon-12 { width: 12px; height: 12px; }
+.icon-16 { width: 16px; height: 16px; }
+.icon-18 { width: 18px; height: 18px; }
+.icon-20 { width: 20px; height: 20px; }
+.icon-32 { width: 32px; height: 32px; }
+.icon-sm { width: 16px; height: 16px; }
+.icon-card { width: 16px; height: 16px; }
+.icon-chev { width: 12px; height: 12px; }
+/* ---------- chat ---------- */
+.chat-head {
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.ava-wrap {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+}
+.ava {
+  border-radius: 50%;
+}
+.dot {
+  position: absolute;
+  right: -1px;
+  bottom: 9px;
+  border-radius: 50%;
+  border-width: 2px;
+  border-style: solid;
+  border-color: #000000;
+}
+.headtag-wrap {
+  position: absolute;
+  left: -60px;
+  right: -60px;
+  bottom: -10px;
+  justify-content: center;
+  align-items: center;
+}
+.headtag {
+  background-color: rgba(0, 0, 0, 0.78);
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 15px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 999px;
+  lines: 1;
+}
+.headtag-busy {
+  color: #ffd60a;
+}
+.headtag-off {
+  color: #ff453a;
+  border-color: rgba(255, 69, 58, 0.55);
+}
+.chat-scroll {
+  width: 100%;
+  flex: none;
+}
+.msg-list {
+  width: 100%;
+  flex-direction: column;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.msg-row {
+  width: 100%;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+.msg-user {
+  align-items: flex-end;
+}
+.msg-ai {
+  align-items: flex-start;
+}
+.bubble {
+  width: 88%;
+  padding: 9px 11px;
+  border-radius: 16px;
+}
+.frag-wrap {
+  width: 100%;
+  flex-direction: column;
+}
+.frag-hr {
+  width: 100%;
+}
+.frag-row {
+  width: 100%;
+  flex-direction: row;
+  margin-bottom: 4px;
+}
+.quote-bar {
+  width: 2px;
+  margin-right: 8px;
+  border-radius: 2px;
+}
+.frag-text {
+  color: #ffffff;
+  width: 100%;
+}
+.frag-flex {
+  flex: 1;
+}
+.frag-block {
+  margin-bottom: 4px;
+}
+.run-b {
+  font-weight: bold;
+  color: #ffffff;
+}
+.run-i {
+  font-style: italic;
+  color: #ffffff;
+}
+.run-code {
+  color: #ffd60a;
+  background-color: #2c2c2e;
+  font-size: 12px;
+}
+.run-link {
+  color: #64d2ff;
+  text-decoration: underline;
+}
+.run {
+  color: #ffffff;
+}
+.phcard {
+  width: 92%;
+  background-color: #242426;
+  border-width: 1px;
+  border-style: solid;
+  border-color: #38383a;
+  border-radius: 14px;
+  padding: 9px 11px;
+  margin-top: 4px;
+  align-items: center;
+}
+.phcard-full {
+  width: 100%;
+  background-color: #242426;
+  border-width: 1px;
+  border-style: solid;
+  border-color: #38383a;
+  border-radius: 14px;
+  padding: 9px 11px;
+  margin-top: 4px;
+  margin-bottom: 6px;
+  align-items: center;
+}
+.phcol {
+  flex: 1;
+  flex-direction: column;
+  margin-left: 8px;
+  margin-right: 6px;
+}
+.phtitle {
+  font-size: 14px;
+  line-height: 19px;
+  color: #ffffff;
+  width: 100%;
+}
+.phsub {
+  font-size: 11px;
+  line-height: 15px;
+  color: #98989f;
+  width: 100%;
+}
+.opt-row {
+  width: 100%;
+  flex-direction: column;
+  margin-bottom: 7px;
+}
+.opt-row-user {
+  align-items: flex-end;
+}
+.opt-row-ai {
+  align-items: flex-start;
+}
+.optbtn {
+  width: 92%;
+  background-color: #000000;
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 999px;
+  padding: 10px 12px;
+  align-items: center;
+  justify-content: center;
+}
+.optbtn-text {
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 19px;
+  text-align: center;
+  width: 100%;
+}
+.offline-bar {
+  flex: none;
+  width: 100%;
+  height: 22px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+.offline-text {
+  color: #ff453a;
+  font-size: 11px;
+  line-height: 16px;
+  margin-left: 4px;
+}
+.inputbar {
+  flex: none;
+  width: 100%;
+  height: 44px;
+  flex-direction: row;
+  align-items: center;
+  background-color: #1c1c1e;
+  border-radius: 999px;
+  padding: 6px 6px 6px 14px;
+}
+.input-hit {
+  flex: 1;
+  height: 32px;
+  justify-content: center;
+  flex-direction: column;
+}
+.input-ph {
+  color: #98989f;
+  font-size: 14px;
+  line-height: 19px;
+  width: 100%;
+}
+.input-ph-off {
+  color: #b0b0b5;
+  font-size: 12px;
+}
+.send-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.send-icon {
+  width: 18px;
+  height: 18px;
+}
+.draftbar {
+  flex: none;
+  width: 100%;
+  height: 42px;
+  flex-direction: row;
+  align-items: center;
+}
+.draft-box {
+  flex: 1;
+  height: 36px;
+  background-color: #1c1c1e;
+  border-radius: 10px;
+  padding-left: 9px;
+  padding-right: 9px;
+  margin-right: 6px;
+  justify-content: center;
+  flex-direction: column;
+}
+.draft-text {
+  font-size: 14px;
+  line-height: 19px;
+  color: #ffffff;
+  width: 100%;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+.draft-cursor {
+  color: #ff6688;
+}
+/* modal */
+.modal-mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.72);
+  align-items: center;
+  justify-content: center;
+  padding: 26px;
+}
+.modal {
+  width: 100%;
+  background-color: #1c1c1e;
+  border-radius: 18px;
+  padding: 16px 14px 12px 14px;
+  flex-direction: column;
+  align-items: center;
+}
+.mtitle {
+  font-size: 15px;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 6px;
+  text-align: center;
+  width: 100%;
+}
+.mtext {
+  font-size: 13px;
+  color: #98989f;
+  line-height: 20px;
+  margin-bottom: 12px;
+  text-align: center;
+  width: 100%;
+}
+.mbtn {
+  width: 100%;
+  border-radius: 999px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 7px;
+}
+.mbtn-cancel {
+  background-color: #2c2c2e;
+  margin-bottom: 0;
+}
+.mbtn-text {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+}
+/* ---------- sidebar ---------- */
+.side-head {
+  flex: none;
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffffff;
+  height: 22px;
+  margin-bottom: 8px;
+  width: 100%;
+}
+.side-item {
+  width: 100%;
+  height: 40px;
+  flex-direction: row;
+  align-items: center;
+  background-color: #1c1c1e;
+  border-radius: 16px;
+  padding-left: 12px;
+  padding-right: 12px;
+  margin-bottom: 6px;
+}
+.side-label {
+  font-size: 15px;
+  color: #ffffff;
+  margin-left: 10px;
+}
+/* ---------- titlebar ---------- */
+.titlebar {
+  flex: none;
+  position: relative;
+  width: 100%;
+  height: 34px;
+  margin-bottom: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.back-btn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #1c1c1e;
+  align-items: center;
+  justify-content: center;
+}
+.back-sm {
+  width: 30px;
+  height: 30px;
+}
+.title-text {
+  font-size: 17px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+}
+/* ---------- generic cards ---------- */
+.item-card {
+  width: 100%;
+  background-color: #1c1c1e;
+  border-radius: 16px;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  flex-direction: column;
+}
+.itop {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+}
+.ititle {
+  flex: 1;
+  font-size: 15px;
+  line-height: 20px;
+  color: #ffffff;
+}
+.isub {
+  font-size: 12px;
+  line-height: 17px;
+  color: #98989f;
+  margin-top: 3px;
+  width: 100%;
+}
+.meta-line {
+  color: #636366;
+  margin-top: 4px;
+}
+.idetail {
+  font-size: 12px;
+  line-height: 18px;
+  color: #d8d8dc;
+  margin-top: 6px;
+  width: 100%;
+}
+.feed-card {
+  width: 100%;
+  background-color: #1c1c1e;
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 8px;
+  flex-direction: column;
+}
+.feed-hit {
+  width: 100%;
+  flex-direction: column;
+}
+.ftitle {
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 20px;
+  color: #ffffff;
+  width: 100%;
+}
+.fsum {
+  font-size: 12px;
+  line-height: 18px;
+  color: #98989f;
+  margin-top: 4px;
+  width: 100%;
+}
+.ftime {
+  font-size: 10px;
+  line-height: 14px;
+  color: #636366;
+  margin-top: 6px;
+  width: 100%;
+}
+.btn-pri {
+  width: 100%;
+  border-radius: 999px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  margin-top: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.btn-sm {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.btn-pri-text {
+  color: #ffffff;
+  font-size: 15px;
+  text-align: center;
+}
+.btn-sm-text {
+  font-size: 13px;
+}
+.btn-sec {
+  width: 100%;
+  background-color: #1c1c1e;
+  border-radius: 999px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  margin-top: 6px;
+  align-items: center;
+  justify-content: center;
+}
+.btn-sec-text {
+  color: #eeeeee;
+  font-size: 12px;
+  text-align: center;
+}
+.section-label {
+  font-size: 13px;
+  line-height: 18px;
+  color: #98989f;
+  margin-top: 8px;
+  margin-bottom: 6px;
+  margin-left: 2px;
+  width: 100%;
+}
+.about-text {
+  text-align: center;
+  color: #636366;
+  font-size: 10px;
+  line-height: 15px;
+  margin-top: 6px;
+  width: 100%;
+}
+.frag-detail {
+  width: 100%;
+  flex-direction: column;
+  padding-left: 2px;
+  padding-right: 2px;
+  padding-top: 2px;
+  padding-bottom: 6px;
+}
+/* ---------- space ---------- */
+.space-head {
+  flex: none;
+  width: 100%;
+  height: 32px;
+  margin-bottom: 8px;
+  flex-direction: row;
+  align-items: center;
+}
+.space-title {
+  flex: 1;
+  font-size: 15px;
+  font-weight: bold;
+  color: #ffffff;
+  line-height: 19px;
+  margin-left: 8px;
+  lines: 2;
+  text-overflow: ellipsis;
+}
+.space-meta {
+  flex: none;
+  width: 100%;
+  height: 14px;
+  margin-bottom: 6px;
+}
+.space-meta-text {
+  font-size: 10px;
+  color: #636366;
+}
+.sp-item {
+  width: 100%;
+  flex-direction: column;
+}
+.sp-heading {
+  width: 100%;
+}
+.sp-big {
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 8px;
+  margin-bottom: 2px;
+}
+.sp-kv {
+  width: 100%;
+  flex-direction: row;
+  align-items: flex-start;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.sp-kv-k {
+  width: 46%;
+  font-size: 13px;
+  line-height: 18px;
+  color: #98989f;
+}
+.sp-kv-v {
+  flex: 1;
+  font-size: 13px;
+  line-height: 18px;
+  color: #ffffff;
+  text-align: right;
+}
+.sp-row {
+  width: 100%;
+  background-color: #1c1c1e;
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-top: 6px;
+  margin-bottom: 6px;
+  flex-direction: row;
+  align-items: center;
+}
+.sp-row-l {
+  flex: 1;
+  flex-direction: column;
+  margin-right: 8px;
+}
+.sp-row-t {
+  font-size: 14px;
+  line-height: 18px;
+  color: #ffffff;
+  width: 100%;
+}
+.sp-row-s {
+  font-size: 11px;
+  line-height: 15px;
+  color: #98989f;
+  margin-top: 2px;
+  width: 100%;
+}
+.sp-row-r {
+  flex-direction: row;
+  align-items: center;
+  flex: none;
+}
+.sp-row-v {
+  font-size: 12px;
+  color: #98989f;
+  margin-right: 2px;
+}
+.sp-prog {
+  width: 100%;
+  flex-direction: column;
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+.sp-prog-head {
+  width: 100%;
+  flex-direction: row;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.sp-prog-l {
+  font-size: 12px;
+  color: #dddddd;
+  flex: 1;
+}
+.sp-prog-v {
+  font-size: 12px;
+  color: #98989f;
+}
+.sp-card-head {
+  width: 100%;
+  flex-direction: column;
+  margin-top: 7px;
+  padding-left: 11px;
+  padding-right: 11px;
+}
+.sp-card-t {
+  font-size: 11px;
+  line-height: 16px;
+  color: #98989f;
+  width: 100%;
+}
+.sp-btn {
+  width: 100%;
+  border-radius: 999px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  margin-top: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.sp-btn-t {
+  font-size: 14px;
+  text-align: center;
+}
+.sp-toggle {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #1c1c1e;
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+.sp-toggle-l {
+  font-size: 13px;
+  color: #ffffff;
+  flex: 1;
+}
+.sp-track {
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  position: relative;
+  flex: none;
+}
+.sp-knob {
+  position: absolute;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+/* ---------- library ---------- */
+.lib-row {
+  width: 100%;
+  flex-direction: row;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.lib-thumb {
+  width: 48%;
+  background-color: #1c1c1e;
+  border-radius: 14px;
+  padding: 8px;
+  flex-direction: column;
+}
+.lib-ph {
+  width: 100%;
+  height: 64px;
+  border-radius: 9px;
+  background-color: #2c2c2e;
+  overflow: hidden;
+  margin-bottom: 5px;
+}
+.lib-img {
+  width: 100%;
+  height: 64px;
+  border-radius: 9px;
+}
+.lib-tt {
+  font-size: 12px;
+  line-height: 16px;
+  color: #ffffff;
+  width: 100%;
+}
+.lib-ss {
+  font-size: 10px;
+  line-height: 14px;
+  color: #98989f;
+  margin-top: 2px;
+  width: 100%;
+}
+.doc-card {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  background-color: #1c1c1e;
+  border-radius: 14px;
+  padding: 10px 11px;
+  margin-bottom: 8px;
+}
+.dc {
+  flex: 1;
+  flex-direction: column;
+  margin-left: 9px;
+  margin-right: 6px;
+}
+.dt {
+  font-size: 13px;
+  line-height: 18px;
+  color: #ffffff;
+  width: 100%;
+}
+.ds {
+  font-size: 10px;
+  line-height: 14px;
+  color: #98989f;
+  margin-top: 2px;
+  width: 100%;
+}
+/* ---------- doc reader ---------- */
+.doc-head {
+  flex: none;
+  width: 100%;
+  height: 30px;
+  margin-bottom: 8px;
+  flex-direction: row;
+  align-items: center;
+}
+.doc-title {
+  flex: 1;
+  font-size: 13px;
+  font-weight: bold;
+  color: #ffffff;
+  line-height: 17px;
+  margin-left: 7px;
+  margin-right: 7px;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+.doc-meta {
+  flex: none;
+  width: 100%;
+  height: 16px;
+  margin-bottom: 6px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.doc-meta-text {
+  flex: 1;
+  font-size: 10px;
+  line-height: 14px;
+  color: #98989f;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+.doc-bm {
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.doc-nav {
+  flex: none;
+  width: 100%;
+  height: 34px;
+  flex-direction: row;
+  margin-top: 8px;
+}
+.doc-nav-btn {
+  flex: 1;
+  background-color: #1c1c1e;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  margin-right: 6px;
+}
+.doc-nav-text {
+  color: #eeeeee;
+  font-size: 12px;
+  text-align: center;
+}
+.toc-mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  padding: 44px 18px 30px 18px;
+  flex-direction: column;
+}
+.toc-panel {
+  flex: 1;
+  background-color: #1c1c1e;
+  border-radius: 16px;
+  padding: 10px;
+  flex-direction: column;
+}
+.toc-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 6px;
+  lines: 1;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+.toc-scroll {
+  width: 100%;
+}
+.toc-item {
+  width: 100%;
+  padding: 8px;
+  border-radius: 9px;
+  margin-bottom: 2px;
+}
+.toc-item-text {
+  font-size: 12px;
+  line-height: 16px;
+  width: 100%;
+}
+/* ---------- settings ---------- */
+.seg {
+  width: 100%;
+  flex-direction: row;
+  background-color: #1c1c1e;
+  border-radius: 999px;
+  padding: 4px;
+  margin-bottom: 8px;
+}
+.seg-item {
+  flex: 1;
+  border-radius: 999px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.seg-text {
+  font-size: 14px;
+  text-align: center;
+}
+.dots {
+  width: 100%;
+  flex-direction: row;
+  justify-content: space-between;
+  padding-left: 4px;
+  padding-right: 4px;
+  padding-top: 4px;
+  padding-bottom: 10px;
+}
+.dot-ring {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+}
+.dot-color {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.set-row {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  background-color: #1c1c1e;
+  border-radius: 14px;
+  padding: 10px 11px;
+  margin-bottom: 8px;
+}
+.set-col {
+  flex: 1;
+  flex-direction: column;
+  margin-left: 9px;
+  margin-right: 6px;
+}
+.set-t {
+  font-size: 14px;
+  line-height: 19px;
+  color: #ffffff;
+  width: 100%;
+}
+.set-s {
+  font-size: 11px;
+  line-height: 15px;
+  color: #98989f;
+  margin-top: 2px;
+  width: 100%;
+}
+/* ---------- diagnostics ---------- */
+.diag-status {
+  flex: none;
+  width: 100%;
+  background-color: #1c1c1e;
+  border-radius: 14px;
+  padding: 10px 11px;
+  margin-bottom: 8px;
+  flex-direction: column;
+}
+.diag-row1 {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+}
+.diag-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 7px;
+  flex: none;
+}
+.diag-status-text {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ffffff;
+  flex: 1;
+}
+.diag-detail {
+  font-size: 11px;
+  line-height: 16px;
+  color: #98989f;
+  margin-top: 5px;
+  width: 100%;
+}
+.diag-stats {
+  font-size: 10px;
+  line-height: 14px;
+  color: #636366;
+  margin-top: 4px;
+  width: 100%;
+}
+.diag-item {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  background-color: #141416;
+  border-radius: 8px;
+  padding: 5px 8px;
+  margin-bottom: 4px;
+}
+.diag-ty {
+  flex: 1;
+  font-size: 11px;
+  color: #d8d8dc;
+  margin-left: 6px;
+}
+.diag-by {
+  font-size: 11px;
+  color: #98989f;
+  margin-left: 6px;
+}
+.diag-lt {
+  font-size: 11px;
+  color: #98989f;
+  width: 42px;
+  text-align: right;
+}
+.diag-empty {
+  font-size: 12px;
+  color: #98989f;
+  text-align: center;
+  margin-top: 16px;
+  width: 100%;
+}
+/* ---------- approval ---------- */
+.approval-page {
+  padding: 44px 16px 28px 16px;
+}
+.ap-top {
+  flex: none;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.ap-top-text {
+  color: #ffd60a;
+  font-size: 13px;
+  margin-left: 4px;
+}
+.ap-title {
+  flex: none;
+  text-align: center;
+  font-size: 25px;
+  font-weight: bold;
+  color: #ffffff;
+  line-height: 30px;
+  margin-bottom: 10px;
+  width: 100%;
+}
+.ap-card {
+  flex: none;
+  width: 100%;
+  background-color: #242426;
+  border-width: 1px;
+  border-style: solid;
+  border-color: #38383a;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  flex-direction: column;
+}
+.ap-card-t {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ffffff;
+  line-height: 20px;
+  width: 100%;
+}
+.ap-card-s {
+  font-size: 13px;
+  color: #d8d8dc;
+  line-height: 19px;
+  margin-top: 3px;
+  width: 100%;
+}
+.ap-note {
+  flex: none;
+  font-size: 12px;
+  color: #98989f;
+  line-height: 19px;
+  padding-left: 4px;
+  padding-right: 4px;
+  width: 100%;
+}
+.ap-timer {
+  flex: none;
+  text-align: center;
+  font-size: 11px;
+  color: #98989f;
+  margin-top: 8px;
+  width: 100%;
+}
+.ap-spacer {
+  flex: 1;
+  width: 100%;
+}
+.ap-actions {
+  flex: none;
+  width: 100%;
+  flex-direction: column;
+}
+.ap-btn {
+  width: 100%;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 999px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  margin-top: 7px;
+  align-items: center;
+  justify-content: center;
+}
+.ap-btn-text {
+  font-size: 15px;
+  text-align: center;
+}
+/* ---------- code / image ---------- */
+.code-page {
+  padding: 42px 14px 24px 14px;
+}
+.code-head {
+  flex: none;
+  position: relative;
+  width: 100%;
+  height: 28px;
+  margin-bottom: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.code-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+}
+.code-meta {
+  flex: none;
+  font-size: 11px;
+  color: #98989f;
+  margin-bottom: 6px;
+  text-align: center;
+  width: 100%;
+}
+.code-line {
+  font-size: 13px;
+  line-height: 20px;
+  color: #c8f5c8;
+  width: 100%;
+}
+.code-empty {
+  font-size: 12px;
+  line-height: 18px;
+  color: #98989f;
+  text-align: center;
+  margin-top: 24px;
+  width: 100%;
+}
+.img-body {
+  flex: 1;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.img-wait {
+  width: 110px;
+  height: 110px;
+  border-radius: 16px;
+  background-color: #1c1c1e;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.img-preview {
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.img-cap {
+  font-size: 13px;
+  color: #d8d8dc;
+  line-height: 19px;
+  text-align: center;
+  width: 100%;
+}
+.img-sub {
+  font-size: 11px;
+  color: #98989f;
+  line-height: 16px;
+  text-align: center;
+  margin-top: 4px;
+  width: 100%;
+}
+.img-retry {
+  width: 96px;
+  border-width: 1.5px;
+  border-style: solid;
+  border-color: #ff6688;
+  border-radius: 999px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  margin-top: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.img-retry-text {
+  color: #ffffff;
+  font-size: 13px;
+  text-align: center;
+}
+</style>
+
+<script>
+import { MOCK } from '../../common/mock-data.js'
+import {
+  THEME_LIST, clone, themeByKey, nearestThemeKey, icon, sizeMetrics,
+  prepareConversation, prepareFragments, prepareFeedList, prepareSideChats,
+  prepareGoals, prepareSpaceVM, prepareSpaceList, prepareLibrary, prepareDocVM,
+  prepareSettingsVM, prepareDiagnosticsVM, prepareApprovalVM, approvalDecision,
+  prepareCodeVM
+} from '../../common/view-model.js'
+import { loadSettings, saveSettings, loadCache, saveCache } from '../../common/store.js'
+import { createConnectClient } from '../../common/connect-client.js'
+import vibrator from '@system.vibrator'
+import prompt from '@system.prompt'
+import device from '@system.device'
+
+var PAGE_H = 490
+var ICON_AVATAR_DEFAULT = '/common/avatar_default.png'
+var ICON_POSTER = '/common/sample_poster.png'
+
+function dropLastChar(s) {
+  if (!s || !s.length) return ''
+  var code = s.charCodeAt(s.length - 1)
+  if (code >= 0xDC00 && code <= 0xDFFF && s.length >= 2) {
+    var prev = s.charCodeAt(s.length - 2)
+    if (prev >= 0xD800 && prev <= 0xDBFF) return s.slice(0, -2)
+  }
+  return s.slice(0, -1)
+}
+
+function findConv(data, id) {
+  if (id === 'main') return data.conversations.main
+  var sides = data.conversations.sides || []
+  for (var i = 0; i < sides.length; i++) {
+    if (sides[i].id === id) return sides[i]
+  }
+  return null
+}
+
+function mergeById(existing, incoming, removedIds) {
+  var out = []
+  var rem = {}
+  var r = removedIds || []
+  for (var i = 0; i < r.length; i++) rem[r[i]] = true
+  var list = existing || []
+  for (var j = 0; j < list.length; j++) {
+    if (!rem[list[j].id]) out.push(list[j])
+  }
+  var inc = incoming || []
+  for (var k = 0; k < inc.length; k++) {
+    var item = inc[k]
+    var found = false
+    for (var m = 0; m < out.length; m++) {
+      if (out[m].id === item.id) { out[m] = item; found = true; break }
+    }
+    if (!found) out.push(item)
+  }
+  return out
+}
+
+function normalizeFrags(frags) {
+  var out = []
+  var list = frags || []
+  for (var i = 0; i < list.length; i++) {
+    var f = list[i]
+    if (!f) continue
+    if (f.kind === 'hr') {
+      out.push({ kind: 'hr', style: f.style })
+    } else if (f.kind === 'text') {
+      out.push({
+        kind: f.quote ? 'quote' : 'text',
+        style: f.style,
+        quoteBarStyle: f.quoteBarStyle,
+        runs: f.runs || []
+      })
+    } else if (f.kind === 'card') {
+      out.push({
+        kind: 'card',
+        cardClass: f.cardClass || 'phcard-full',
+        cardStyle: f.cardStyle || '',
+        icon: f.icon,
+        title: f.title,
+        sub: f.sub,
+        cardType: f.type,
+        cardId: f.id,
+        disabled: !!f.disabled
+      })
+    } else if (f.kind === 'options') {
+      var items = f.items || []
+      for (var j = 0; j < items.length; j++) {
+        out.push({
+          kind: 'opt',
+          optRowClass: 'opt-row opt-row-ai',
+          groupId: f.id || '',
+          optId: items[j].id,
+          label: items[j].label,
+          style: items[j].style
+        })
+      }
+    }
+  }
+  return out
+}
+
+function buildSidebarVM(theme) {
+  return [
+    { key: 'chat', label: '主聊天', icon: icon('chat-circle', theme, 32) },
+    { key: 'sidechats', label: '旁聊', icon: icon('chats', theme, 32) },
+    { key: 'feed', label: '动态', icon: icon('newspaper', theme, 32) },
+    { key: 'goals', label: '目标 / 待办', icon: icon('target', theme, 32) },
+    { key: 'spaces', label: '空间', icon: icon('squares-four', theme, 32) },
+    { key: 'library', label: '资源库', icon: icon('images', theme, 32) },
+    { key: 'settings', label: '设置', icon: icon('gear', theme, 32) },
+    { key: 'exit', label: '退出', icon: icon('power', theme, 32) }
+  ]
+}
+
+function formatShort(iso) {
+  var s = String(iso || '')
+  if (s.indexOf('T') > 0) return s.slice(5, 16).replace('T', ' ')
+  return s
+}
+
+function cardBg(last) {
+  var bg = 'background-color:#1c1c1e;'
+  if (last) bg += 'border-bottom-left-radius:14px;border-bottom-right-radius:14px;'
+  return bg
+}
+
+function copyObj(src) {
+  var out = {}
+  for (var k in src) {
+    if (Object.prototype.hasOwnProperty.call(src, k)) out[k] = src[k]
+  }
+  return out
+}
+
+function flattenSpace(items) {
+  var out = []
+  var list = items || []
+  for (var i = 0; i < list.length; i++) {
+    var c = list[i]
+    if (!c) continue
+    if (c.type === 'card') {
+      var children = c.children || []
+      var headStyle = 'background-color:#1c1c1e;border-top-left-radius:14px;border-top-right-radius:14px;padding:9px 11px 0 11px;margin-top:7px;'
+      if (children.length === 0) {
+        headStyle = 'background-color:#1c1c1e;border-radius:14px;padding:9px 11px;margin-top:7px;'
+      }
+      out.push({ type: 'cardHead', title: c.title || '', headStyle: headStyle })
+      for (var j = 0; j < children.length; j++) {
+        var ch = children[j]
+        if (!ch) continue
+        var last = j === children.length - 1
+        var bg = cardBg(last)
+        if (ch.type === 'kv') {
+          var copyKv = copyObj(ch)
+          copyKv.childStyle = bg + 'padding-left:11px;padding-right:11px;'
+          out.push(copyKv)
+        } else if (ch.type === 'text' || ch.type === 'heading') {
+          var copyText = copyObj(ch)
+          copyText.style = bg + 'padding-top:4px;padding-bottom:4px;padding-left:11px;padding-right:11px;' + (ch.style || '')
+          out.push(copyText)
+        } else if (ch.type === 'progress') {
+          var copyP = copyObj(ch)
+          copyP.childStyle = bg + 'padding-top:4px;padding-bottom:6px;padding-left:11px;padding-right:11px;'
+          out.push(copyP)
+        } else if (ch.type === 'bars') {
+          var rows = ch.rows || []
+          for (var r = 0; r < rows.length; r++) {
+            out.push({
+              type: 'bar',
+              label: rows[r].label,
+              valueText: rows[r].valueText,
+              percent: rows[r].percent,
+              barStyle: rows[r].barStyle,
+              childStyle: bg + 'padding-top:4px;padding-bottom:4px;padding-left:11px;padding-right:11px;'
+            })
+          }
+        } else if (ch.type === 'big') {
+          var copyBig = copyObj(ch)
+          copyBig.childStyle = bg
+          out.push(copyBig)
+        } else {
+          out.push(ch)
+        }
+      }
+    } else if (c.type === 'bars') {
+      var brows = c.rows || []
+      for (var br = 0; br < brows.length; br++) {
+        out.push({
+          type: 'bar',
+          label: brows[br].label,
+          valueText: brows[br].valueText,
+          percent: brows[br].percent,
+          barStyle: brows[br].barStyle
+        })
+      }
+    } else {
+      out.push(c)
+    }
+  }
+  return out
+}
+
+export default {
+  private: {
+    page: 'chat',
+    theme: 'pink',
+    accent: '#ff6688',
+    icons: {},
+    online: false,
+    hideKb: true,
+    // chat
+    chatRootStyle: '',
+    chatHeadStyle: '',
+    avaWrapStyle: '',
+    avaStyle: '',
+    dotStyle: '',
+    tagClass: '',
+    statusText: '',
+    avatarSrc: ICON_AVATAR_DEFAULT,
+    chatBlocks: [],
+    chatScrollH: 300,
+    chatScrollBottom: 0,
+    offlineText: '未连接 · 发送将排队',
+    inputPlaceholder: '发消息…',
+    inputPhClass: 'input-ph',
+    sendBtnStyle: '',
+    draftDisplay: '发消息…',
+    draftTextStyle: '',
+    cursorStyle: '',
+    showModal: false,
+    // sidebar
+    sideName: '',
+    sideItems: [],
+    sideScrollH: 404,
+    // sidechats
+    sideChats: [],
+    subScrollH: 376,
+    // feed
+    feedItems: [],
+    feedDetailTitle: '',
+    feedDetailTime: '',
+    feedFrags: [],
+    // goals
+    todayItems: [],
+    goalItems: [],
+    // spaces
+    spaceList: [],
+    spaceTitle: '',
+    spaceMeta: '',
+    spaceItems: [],
+    spaceScrollH: 360,
+    // library
+    imageRows: [],
+    libDocs: [],
+    // doc
+    docTitle: '',
+    docMeta: '',
+    docFrags: [],
+    docChapters: [],
+    docBookmarkIcon: '',
+    docPrevStyle: '',
+    docNextStyle: '',
+    docScrollH: 318,
+    toc: false,
+    tocTitle: '',
+    tocScrollH: 326,
+    // settings
+    sizeItems: [],
+    vibItems: [],
+    dots: [],
+    diagSub: '',
+    diagIcon: '',
+    about1: '',
+    about2: '',
+    // diagnostics
+    diagDotStyle: '',
+    diagStatusText: '',
+    diagDetail: '',
+    diagStatsText: '',
+    diagItems: [],
+    diagEmptyText: '暂无活动记录',
+    diagScrollH: 190,
+    reconnectStyle: '',
+    // approval
+    approvalActive: false,
+    approvalTitle: '',
+    approvalTarget: '',
+    approvalDetail: '',
+    approvalTimerText: '',
+    approvalOptions: [],
+    approvalWarningIcon: '',
+    // code
+    codeMeta: '',
+    codeLines: [],
+    codeEmpty: false,
+    codeEmptyText: '',
+    codeScrollH: 366,
+    // image
+    imageState: 'waiting',
+    imageTitle: '图片',
+    imageSub: '',
+    imageSrc: '',
+    imageWaitIcon: '',
+    imageWarnIcon: '',
+    // modals / shared styles
+    exitModal: false,
+    primaryBtnStyle: '',
+    avatarFallbackTried: false
+  },
+
+  onInit() {
+    this._timers = {}
+    this._conn = null
+    this._client = null
+    this._online = false
+    this._deviceInfo = { model: '小米手环 9' }
+    this.S = this.freshState()
+    this.rebuild()
+    this.loadPersisted()
+    this.loadDeviceInfo()
+    this.startConnect()
+  },
+
+  onReady() {
+    this.scrollChatToBottom()
+  },
+
+  onShow() {
+    if (this._client) {
+      try { this._client.onAppShow() } catch (e) {}
+    }
+    if (this.S) this.rebuild()
+  },
+
+  onHide() {
+    this.persistAll()
+  },
+
+  onDestroy() {
+    this.persistAll()
+    this.clearAllTimers()
+    if (this._client) {
+      try { this._client.destroy() } catch (e) {}
+      this._client = null
+    }
+  },
+
+  onBackPress() {
+    var S = this.S
+    if (!S) return false
+    if (S.exitModal) { S.exitModal = false; this.rebuild(); return true }
+    if (S.showModal) { S.showModal = false; this.rebuild(); return true }
+    if (S.toc) { S.toc = false; this.rebuild(); return true }
+    if (S.keyboard) { S.keyboard = false; this.rebuild(); return true }
+    if (S.approval) return true
+    if (S.page !== 'chat') { this.goBack(); return true }
+    if (S.activeConv !== 'main') { this.openChat('main'); return true }
+    return false
+  },
+
+  onSwipe(evt) {
+    var dir = evt && evt.direction ? evt.direction : (evt && evt.detail ? evt.detail.direction : '')
+    var S = this.S
+    if (!S) return
+    if (S.showModal || S.exitModal || S.toc) return
+    if (dir === 'left') {
+      if (S.page === 'chat' && !S.keyboard) {
+        S.page = 'sidebar'
+        this.rebuild()
+      }
+    } else if (dir === 'right') {
+      this.onBackPress()
+    }
+  },
+
+  // ---------- timers ----------
+  setTimer(name, fn, ms) {
+    this.clearTimer(name)
+    var self = this
+    if (!this._timers) this._timers = {}
+    this._timers[name] = setTimeout(function () {
+      if (self._timers) delete self._timers[name]
+      fn.call(self)
+    }, ms)
+  },
+
+  clearTimer(name) {
+    if (this._timers && this._timers[name]) {
+      clearTimeout(this._timers[name])
+      delete this._timers[name]
+    }
+  },
+
+  clearAllTimers() {
+    if (!this._timers) return
+    for (var k in this._timers) {
+      if (Object.prototype.hasOwnProperty.call(this._timers, k)) {
+        clearTimeout(this._timers[k])
+      }
+    }
+    this._timers = {}
+  },
+
+  // ---------- state ----------
+  freshState() {
+    return {
+      data: clone(MOCK),
+      settings: { theme: 'pink', size: 'm', vib: 'heavy', avatarSrc: '' },
+      bookmarks: {},
+      goalsOpen: {},
+      selectedOptions: {},
+      actionState: {},
+      status: 'idle',
+      activeConv: 'main',
+      page: 'chat',
+      prevPage: 'chat',
+      keyboard: false,
+      draft: '',
+      showModal: false,
+      exitModal: false,
+      toc: false,
+      feedIndex: 0,
+      spaceIndex: 0,
+      docIndex: 0,
+      docChapter: 0,
+      approval: null,
+      approvalRemaining: 0,
+      approvalFrom: 'chat',
+      imageState: 'waiting',
+      imageTitle: '图片',
+      imageSub: '',
+      imageSrc: '',
+      imageLocalSrc: '',
+      imageId: '',
+      imageFrom: 'library',
+      codeId: '',
+      codeLoading: false,
+      codeFrom: 'chat'
+    }
+  },
+
+  loadPersisted() {
+    var self = this
+    loadSettings().then(function (saved) {
+      if (!saved || !self.S) return
+      var s = self.S.settings
+      var key = saved.theme
+      if (!key && saved.accent) key = nearestThemeKey(saved.accent)
+      if (key && self.validTheme(key)) s.theme = key
+      if (saved.size === 's' || saved.size === 'm' || saved.size === 'l') s.size = saved.size
+      if (saved.vib === 'light' || saved.vib === 'heavy') s.vib = saved.vib
+      if (typeof saved.avatarSrc === 'string') s.avatarSrc = saved.avatarSrc
+      if (saved.bookmarks && typeof saved.bookmarks === 'object') self.S.bookmarks = saved.bookmarks
+      self.rebuild()
+    }).catch(function () {})
+    loadCache().then(function (cache) {
+      if (!cache || !self.S) return
+      var fresh = clone(MOCK)
+      var d = cache.data || {}
+      var keys = Object.keys(fresh)
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i]
+        if (k === 'codeBlocks') continue
+        if (d[k] !== undefined && d[k] !== null) fresh[k] = d[k]
+      }
+      if (cache.codeBlocks && typeof cache.codeBlocks === 'object') {
+        var ck = Object.keys(cache.codeBlocks)
+        for (var j = 0; j < ck.length; j++) fresh.codeBlocks[ck[j]] = cache.codeBlocks[ck[j]]
+      }
+      self.S.data = fresh
+      self.clampIndexes()
+      self.rebuild()
+    }).catch(function () {})
+  },
+
+  validTheme(key) {
+    for (var i = 0; i < THEME_LIST.length; i++) {
+      if (THEME_LIST[i].key === key) return true
+    }
+    return false
+  },
+
+  clampIndexes() {
+    var S = this.S
+    var d = S.data
+    if (S.feedIndex >= d.feed.length) S.feedIndex = 0
+    if (S.spaceIndex >= d.spaces.length) S.spaceIndex = 0
+    if (S.docIndex >= d.library.docs.length) S.docIndex = 0
+  },
+
+  loadDeviceInfo() {
+    var self = this
+    try {
+      device.getInfo({
+        success: function (ret) {
+          if (ret) {
+            self._deviceInfo = {
+              brand: ret.brand || '',
+              model: ret.model || ret.brand || '小米手环 9',
+              screenWidth: ret.screenWidth || 192,
+              screenHeight: ret.screenHeight || 490,
+              screenShape: ret.screenShape || 'pill-shaped',
+              APILevel: ret.APILevel || 0
+            }
+          }
+          if (self.S) self.rebuild()
+        },
+        fail: function () {}
+      })
+    } catch (e) {}
+  },
+
+  persistAll() {
+    if (!this.S) return
+    this.persistSettings()
+    this.persistCache()
+  },
+
+  persistSettings() {
+    if (!this.S) return
+    try { saveSettings(this.S.settings, this.S.bookmarks) } catch (e) {}
+  },
+
+  persistCache() {
+    if (!this.S) return
+    try { saveCache(this.S.data, this.S.data.codeBlocks, Date.now()) } catch (e) {}
+  },
+
+  toast(msg) {
+    try { prompt.showToast({ message: String(msg), duration: 2000 }) } catch (e) {}
+  },
+
+  // ---------- connection ----------
+  startConnect() {
+    var self = this
+    var client = createConnectClient({
+      onState: function (st) {
+        if (!self.S) return
+        self._conn = st
+        self._online = !!(st && st.online)
+        self.rebuild()
+      },
+      onReady: function () {
+        if (!self.S) return
+        try {
+          client.sendSync({
+            pending: 0,
+            lastMessageId: '',
+            approvals: self.S.approval ? [self.S.approval.id] : [],
+            dataRevs: {}
+          })
+        } catch (e) {}
+        try { client.requestHistory(self.S.activeConv || 'main', 20) } catch (e) {}
+        self.rebuild()
+      },
+      onOffline: function () {
+        if (!self.S) return
+        if (self.S.status !== 'idle') self.S.status = 'idle'
+        self.rebuild()
+      },
+      onFrame: function (type, payload) {
+        self.handleFrame(type, payload || {})
+      },
+      onAckTimeout: function () {},
+      onPeerError: function (payload) {
+        var msg = payload && payload.message ? payload.message : '手机端返回错误'
+        self.toast(msg)
+      },
+      onTransportOpen: function () {},
+      buildSyncInfo: function () {
+        return { approvals: self.S && self.S.approval ? [self.S.approval.id] : [], dataRevs: {} }
+      }
+    })
+    this._client = client
+    try { client.start() } catch (e) {}
+    if (!this._conn) {
+      try { this._conn = client.getState() } catch (e2) {}
+    }
+  },
+
+  onlineNow() {
+    if (this._client) {
+      try { return !!this._client.getState().online } catch (e) {}
+    }
+    return false
+  },
+
+  handleFrame(type, payload) {
+    var S = this.S
+    if (!S) return
+    if (type === 'reply') {
+      this.onReplyFrame(payload)
+    } else if (type === 'status') {
+      var st = payload.state
+      if (st === 'thinking' || st === 'replying' || st === 'searching' || st === 'idle') {
+        S.status = st
+        if (st === 'idle') this.clearTimer('status')
+      }
+      this.rebuild()
+    } else if (type === 'history') {
+      var conv = findConv(S.data, payload.sessionId || 'main')
+      if (conv && payload.messages && payload.messages.length) {
+        conv.messages = payload.messages
+        this.persistCache()
+        this.rebuild()
+        if (S.page === 'chat') this.scrollChatToBottom()
+      }
+    } else if (type === 'data') {
+      this.onDataFrame(payload)
+    } else if (type === 'theme') {
+      this.onThemeFrame(payload)
+    } else if (type === 'code') {
+      this.onCodeFrame(payload)
+    } else if (type === 'img') {
+      this.onImgFrame(payload)
+    } else if (type === 'approval_req') {
+      this.showApproval(payload)
+    } else if (type === 'approval_done') {
+      this.onApprovalDone(payload)
+    } else if (type === 'err') {
+      var msg = payload.message || payload.code || '手机端返回错误'
+      this.toast(String(msg))
+    }
+  },
+
+  onReplyFrame(payload) {
+    var S = this.S
+    var convId = payload.sessionId || 'main'
+    var conv = findConv(S.data, convId)
+    if (!conv) return
+    var msgId = payload.messageId || ('a-' + Date.now())
+    var msg = {
+      id: msgId,
+      role: payload.role || 'assistant',
+      ts: payload.ts || Date.now(),
+      revision: payload.revision || 1,
+      fragments: payload.fragments || []
+    }
+    var replaced = false
+    var msgs = conv.messages || []
+    for (var i = 0; i < msgs.length; i++) {
+      if (msgs[i].id === msgId) { msgs[i] = msg; replaced = true; break }
+    }
+    if (!replaced) msgs.push(msg)
+    conv.messages = msgs
+    S.status = 'idle'
+    this.clearTimer('status')
+    this.persistCache()
+    this.rebuild()
+    if (S.page === 'chat' && S.activeConv === convId) this.scrollChatToBottom()
+  },
+
+  onDataFrame(payload) {
+    var S = this.S
+    var board = payload.board
+    var items = payload.items || []
+    var mode = payload.mode || 'full'
+    var removed = payload.removedIds || []
+    var d = S.data
+    if (board === 'feed') {
+      d.feed = items
+    } else if (board === 'goals') {
+      d.goals = items
+    } else if (board === 'today') {
+      d.todayTasks = items
+    } else if (board === 'spaces') {
+      d.spaces = mode === 'full' ? items : mergeById(d.spaces, items, removed)
+      S.actionState = {}
+      this.clampIndexes()
+    } else if (board === 'docs') {
+      if (!d.library) d.library = { images: [], docs: [] }
+      d.library.docs = mode === 'full' ? items : mergeById(d.library.docs, items, removed)
+      this.clampIndexes()
+    }
+    this.persistCache()
+    this.rebuild()
+  },
+
+  onThemeFrame(payload) {
+    var S = this.S
+    if (payload.themeColor) {
+      var key = nearestThemeKey(payload.themeColor)
+      if (key) S.settings.theme = key
+    }
+    if (payload.assistantName) {
+      S.data.assistant.name = payload.assistantName
+    }
+    if (payload.avatar && payload.avatar.data) {
+      var src = 'data:' + (payload.avatar.mime || 'image/png') + ';base64,' + payload.avatar.data
+      S.settings.avatarSrc = src
+      S.data.assistant.avatar = src
+      this.avatarFallbackTried = false
+    }
+    this.persistSettings()
+    this.rebuild()
+  },
+
+  onCodeFrame(payload) {
+    var S = this.S
+    var id = payload.codeId || S.codeId
+    var text = payload.text || ''
+    var off = payload.offset || 0
+    var cur = S.data.codeBlocks[id] || ''
+    if (off === 0) cur = text
+    else if (off >= cur.length) cur = cur + text
+    else cur = cur.slice(0, off) + text
+    S.data.codeBlocks[id] = cur
+    var total = payload.totalChars || 0
+    if (!payload.eof) {
+      var nextOff = off + text.length
+      if (this.onlineNow() && (total === 0 || nextOff < total)) {
+        try { this._client.requestCode(id, payload.messageId || '', nextOff, 400) } catch (e) {}
+      } else {
+        S.codeLoading = false
+      }
+    } else {
+      S.codeLoading = false
+      this.clearTimer('code')
+    }
+    this.persistCache()
+    this.rebuild()
+  },
+
+  onImgFrame(payload) {
+    var S = this.S
+    if (S.page !== 'image') return
+    if (payload.imageId && S.imageId && payload.imageId !== S.imageId) return
+    if (payload.data) {
+      S.imageSrc = 'data:' + (payload.mime || 'image/png') + ';base64,' + payload.data
+      S.imageLocalSrc = ICON_POSTER
+    }
+    S.imageState = 'loaded'
+    S.imageSub = '低清 ' + (payload.width || 96) + '×' + (payload.height || 96) + ' · 来自手机压缩传输'
+    this.clearTimer('image')
+    this.rebuild()
+  },
+
+  // ---------- navigation ----------
+  go(page) {
+    var S = this.S
+    if (!S) return
+    if (page !== 'chat') S.keyboard = false
+    if (S.page !== page) S.prevPage = S.page
+    S.page = page
+    S.showModal = false
+    S.exitModal = false
+    S.toc = false
+    this.rebuild()
+  },
+
+  goBack() {
+    var S = this.S
+    if (!S) return
+    var map = {
+      sidebar: 'chat',
+      sidechats: 'sidebar',
+      feed: 'sidebar',
+      'feed-detail': 'feed',
+      goals: 'sidebar',
+      spaces: 'sidebar',
+      'space-view': 'spaces',
+      library: 'sidebar',
+      'doc-reader': 'library',
+      settings: 'sidebar',
+      diagnostics: 'settings',
+      approval: 'chat',
+      code: S.codeFrom || 'chat',
+      image: 'library',
+      chat: 'sidebar'
+    }
+    var target = map[S.page] || 'chat'
+    if (S.page === 'code' && S.codeFrom === 'doc-reader') target = 'doc-reader'
+    if (S.page === 'image' && S.imageFrom === 'chat') target = 'chat'
+    S.page = target
+    S.keyboard = false
+    S.toc = false
+    S.showModal = false
+    this.rebuild()
+    if (target === 'chat') this.scrollChatToBottom()
+  },
+
+  // ---------- chat ----------
+  openChat(convId) {
+    var S = this.S
+    S.activeConv = convId || 'main'
+    S.page = 'chat'
+    S.keyboard = false
+    S.showModal = false
+    S.toc = false
+    S.exitModal = false
+    this.rebuild()
+    this.scrollChatToBottom()
+    if (this.onlineNow() && this._client) {
+      try { this._client.requestHistory(S.activeConv, 20) } catch (e) {}
+    }
+  },
+
+  openKeyboard() {
+    var S = this.S
+    if (S.page !== 'chat') return
+    S.keyboard = true
+    this.rebuild()
+    this.scrollChatToBottom()
+  },
+
+  onKbKeyDown() {},
+  onKbDelete() {
+    var S = this.S
+    S.draft = dropLastChar(S.draft)
+    this.rebuild()
+  },
+  onKbComplete(evt) {
+    var S = this.S
+    var content = evt && evt.detail ? evt.detail.content : ''
+    if (content) S.draft = (S.draft || '') + content
+    this.rebuild()
+  },
+  onKbVisibility(evt) {
+    var S = this.S
+    var visible = evt && evt.detail ? evt.detail.visible : null
+    // InputMethod emits { visible: newHideValue }; hide=true means keyboard closed.
+    if (visible === true && S.keyboard) {
+      S.keyboard = false
+      this.rebuild()
+    }
+  },
+
+  onSendClick() {
+    var S = this.S
+    var text = String(S.draft || '').trim()
+    if (!text) {
+      this.toast('请输入内容')
+      return
+    }
+    this.sendChat(text)
+  },
+
+  sendChat(text) {
+    var S = this.S
+    var conv = findConv(S.data, S.activeConv) || S.data.conversations.main
+    if (!conv) return
+    var msgId = 'u-' + Date.now()
+    var msgs = conv.messages || []
+    msgs.push({
+      id: msgId,
+      role: 'user',
+      ts: Date.now(),
+      revision: 1,
+      fragments: [{ t: 'p', runs: [{ t: 'text', s: text }] }]
+    })
+    conv.messages = msgs
+    S.draft = ''
+    S.keyboard = false
+    if (this.onlineNow()) {
+      S.status = 'thinking'
+      try { this._client.sendChat(conv.id, text, msgId) } catch (e) {}
+      var self = this
+      this.setTimer('status', function () {
+        if (self.S && self.S.status !== 'idle') {
+          self.S.status = 'idle'
+          self.rebuild()
+        }
+      }, 8000)
+    } else {
+      S.status = 'idle'
+      try { if (this._client) this._client.sendChat(conv.id, text, msgId) } catch (e2) {}
+    }
+    this.persistCache()
+    this.rebuild()
+    this.scrollChatToBottom()
+  },
+
+  onOptionClick(item) {
+    var S = this.S
+    if (!item) return
+    if (item.groupId && S.selectedOptions[item.groupId]) return
+    if (item.groupId) S.selectedOptions[item.groupId] = true
+    this.sendChat(item.label)
+  },
+
+  closeCardModal() {
+    this.S.showModal = false
+    this.rebuild()
+  },
+
+  onCardClick(block) {
+    if (!block) return
+    if (block.disabled) {
+      this.toast('仅支持 Markdown 文档')
+      return
+    }
+    if (block.cardType === 'code') {
+      this.openCode(block.cardId, '代码')
+    } else if (block.cardType === 'img') {
+      this.openImageById(block.cardId, block.title || '图片')
+    } else if (block.cardType === 'file') {
+      this.openDocById(block.cardId)
+    } else if (block.cardType === 'card') {
+      this.S.showModal = true
+      this.rebuild()
+    }
+  },
+
+  onAvatarError() {
+    if (this.avatarFallbackTried) return
+    this.avatarFallbackTried = true
+    var S = this.S
+    S.settings.avatarSrc = ''
+    if (S.data.assistant) S.data.assistant.avatar = ICON_AVATAR_DEFAULT
+    this.rebuild()
+  },
+
+  scrollChatToBottom() {
+    var self = this
+    this.setTimer('scroll', function () {
+      try {
+        var el = self.$element('chatScroll')
+        if (el && el.scrollTo) el.scrollTo({ top: 100000, behavior: 'instant' })
+      } catch (e) {}
+    }, 60)
+  },
+
+  // ---------- sidebar / nav ----------
+  onSideClick(key) {
+    var S = this.S
+    if (key === 'exit') {
+      S.exitModal = true
+      this.rebuild()
+      return
+    }
+    if (key === 'chat') {
+      this.openChat('main')
+      return
+    }
+    S.page = key
+    S.keyboard = false
+    S.showModal = false
+    S.exitModal = false
+    S.toc = false
+    this.rebuild()
+  },
+
+  closeExitModal() {
+    this.S.exitModal = false
+    this.rebuild()
+  },
+
+  onExitConfirm() {
+    this.S.exitModal = false
+    this.rebuild()
+    try { this.$app.exit() } catch (e) {}
+  },
+
+  // ---------- sidechats ----------
+  onOpenConv(id) {
+    this.openChat(id)
+  },
+
+  onNewSide() {
+    var S = this.S
+    var sides = S.data.conversations.sides || []
+    var id = 'side-' + (sides.length + 1)
+    var idx = sides.length
+    sides.push({ id: id, title: '旁聊 ' + idx, ts: Date.now(), messages: [] })
+    S.data.conversations.sides = sides
+    this.persistCache()
+    this.openChat(id)
+  },
+
+  // ---------- feed ----------
+  openFeed(idx) {
+    var S = this.S
+    S.feedIndex = idx
+    S.page = 'feed-detail'
+    this.rebuild()
+  },
+
+  onDiscuss(idx) {
+    var S = this.S
+    var feed = S.data.feed[idx]
+    if (!feed) return
+    S.activeConv = 'main'
+    S.page = 'chat'
+    this.sendChat('讨论动态：' + (feed.title || ''))
+  },
+
+  onDiscussFeedDetail() {
+    this.onDiscuss(this.S.feedIndex)
+  },
+
+  onFeedCard(item) {
+    if (!item) return
+    if (item.cardType === 'code') this.openCode(item.cardId, '代码')
+    else if (item.cardType === 'img') this.openImageById(item.cardId, item.title || '图片')
+    else if (item.cardType === 'file') this.openDocById(item.cardId)
+    else this.toast('请在手机端查看')
+  },
+
+  // ---------- goals ----------
+  toggleGoal(id) {
+    var S = this.S
+    S.goalsOpen[id] = !S.goalsOpen[id]
+    this.rebuild()
+  },
+
+  // ---------- spaces ----------
+  openSpace(idx) {
+    var S = this.S
+    S.spaceIndex = idx
+    S.actionState = {}
+    S.page = 'space-view'
+    this.rebuild()
+  },
+
+  onSpaceAction(item) {
+    var S = this.S
+    if (!item || !item.actionId) return
+    if (S.actionState[item.actionId]) return
+    var space = S.data.spaces[S.spaceIndex]
+    if (!space) return
+    if (!this.onlineNow()) {
+      this.toast('未连接手机，操作未发送')
+      return
+    }
+    S.actionState[item.actionId] = true
+    var payload = {
+      spaceId: space.id,
+      rev: space.rev,
+      actionId: item.actionId,
+      kind: item.kind || 'message',
+      payload: item.payload || '',
+      ts: Date.now()
+    }
+    if (item.type === 'toggle') payload.value = !item.checked
+    try { this._client.sendAction(payload) } catch (e) {}
+    this.toast('已发送操作：' + item.actionId)
+    this.rebuild()
+    var self = this
+    var actionId = item.actionId
+    this.setTimer('action-' + actionId, function () {
+      if (!self.S) return
+      if (self.S.actionState[actionId]) {
+        delete self.S.actionState[actionId]
+        self.rebuild()
+      }
+    }, 10000)
+  },
+
+  // ---------- library ----------
+  onOpenImageItem(item) {
+    if (!item) return
+    this.openImage(item.index, item.title)
+  },
+
+  openImage(index, title) {
+    var S = this.S
+    var img = (S.data.library.images || [])[index] || {}
+    S.imageTitle = title || img.title || '图片'
+    S.imageId = img.id || ''
+    S.imageLocalSrc = img.src || ICON_POSTER
+    S.imageSrc = ''
+    S.imageSub = ''
+    S.imageState = 'waiting'
+    S.imageFrom = 'library'
+    S.page = 'image'
+    this.rebuild()
+    if (this.onlineNow() && S.imageId) {
+      try { this._client.requestImage(S.imageId, '') } catch (e) {}
+    }
+    this.startImageWait()
+  },
+
+  openImageById(imageId, title) {
+    var S = this.S
+    S.imageTitle = title || '图片'
+    S.imageId = imageId || ''
+    S.imageLocalSrc = ICON_POSTER
+    S.imageSrc = ''
+    S.imageSub = ''
+    S.imageState = 'waiting'
+    S.imageFrom = 'chat'
+    S.page = 'image'
+    this.rebuild()
+    if (this.onlineNow() && S.imageId) {
+      try { this._client.requestImage(S.imageId, '') } catch (e) {}
+    }
+    this.startImageWait()
+  },
+
+  startImageWait() {
+    var self = this
+    this.setTimer('image', function () {
+      if (!self.S || self.S.page !== 'image' || self.S.imageState !== 'waiting') return
+      if (self.S.imageLocalSrc) {
+        self.S.imageState = 'loaded'
+        self.S.imageSrc = self.S.imageLocalSrc
+        self.S.imageSub = '低清 96×96 · 来自手机压缩传输'
+      } else {
+        self.S.imageState = 'failed'
+      }
+      self.rebuild()
+    }, 900)
+  },
+
+  onImageError() {
+    var S = this.S
+    if (S.imageLocalSrc && S.imageSrc !== S.imageLocalSrc) {
+      S.imageSrc = S.imageLocalSrc
+      this.rebuild()
+    } else if (S.imageState !== 'failed') {
+      S.imageState = 'failed'
+      this.rebuild()
+    }
+  },
+
+  onImageRetry() {
+    var S = this.S
+    S.imageState = 'waiting'
+    S.imageSrc = ''
+    this.rebuild()
+    if (this.onlineNow() && S.imageId) {
+      try { this._client.requestImage(S.imageId, '') } catch (e) {}
+    }
+    this.startImageWait()
+  },
+
+  // ---------- docs ----------
+  onOpenDoc(idx) {
+    this.openDoc(idx)
+  },
+
+  openDoc(idx) {
+    var S = this.S
+    var docs = S.data.library.docs || []
+    S.docIndex = Math.max(0, Math.min(docs.length - 1, idx || 0))
+    S.docChapter = 0
+    S.toc = false
+    S.page = 'doc-reader'
+    this.rebuild()
+    this.scrollDocTop()
+  },
+
+  openDocById(id) {
+    var docs = this.S.data.library.docs || []
+    for (var i = 0; i < docs.length; i++) {
+      if (docs[i].id === id) { this.openDoc(i); return }
+    }
+    this.toast('文档未缓存，连接手机后查看')
+  },
+
+  toggleToc() {
+    var S = this.S
+    S.toc = !S.toc
+    this.rebuild()
+  },
+
+  onTocSelect(idx) {
+    var S = this.S
+    S.docChapter = idx
+    S.toc = false
+    this.rebuild()
+    this.scrollDocTop()
+  },
+
+  toggleBookmark() {
+    var S = this.S
+    var doc = (S.data.library.docs || [])[S.docIndex]
+    if (!doc) return
+    var key = doc.id + ':' + S.docChapter
+    S.bookmarks[key] = !S.bookmarks[key]
+    this.persistSettings()
+    this.rebuild()
+  },
+
+  docPrev() {
+    var S = this.S
+    if (S.docChapter > 0) {
+      S.docChapter--
+      this.rebuild()
+      this.scrollDocTop()
+    }
+  },
+
+  docNext() {
+    var S = this.S
+    var doc = (S.data.library.docs || [])[S.docIndex]
+    if (doc && S.docChapter < doc.chapters.length - 1) {
+      S.docChapter++
+      this.rebuild()
+      this.scrollDocTop()
+    }
+  },
+
+  scrollDocTop() {
+    var self = this
+    this.setTimer('docscroll', function () {
+      try {
+        var el = self.$element('docScroll')
+        if (el && el.scrollTo) el.scrollTo({ top: 0, behavior: 'instant' })
+      } catch (e) {}
+    }, 60)
+  },
+
+  onDocCard(item) {
+    if (!item) return
+    if (item.cardType === 'code') this.openCode(item.cardId, '代码')
+    else if (item.cardType === 'img') this.openImageById(item.cardId, item.title || '图片')
+    else if (item.cardType === 'file') this.openDocById(item.cardId)
+  },
+
+  // ---------- settings ----------
+  onSetSize(key) {
+    this.S.settings.size = key
+    this.persistSettings()
+    this.rebuild()
+  },
+
+  onSetVib(key) {
+    this.S.settings.vib = key
+    this.persistSettings()
+    this.rebuild()
+  },
+
+  onSetTheme(key) {
+    if (!this.validTheme(key)) return
+    this.S.settings.theme = key
+    this.persistSettings()
+    this.rebuild()
+  },
+
+  openDiagnostics() {
+    this.S.page = 'diagnostics'
+    this.rebuild()
+  },
+
+  onReconnect() {
+    this.toast('正在重连…')
+    if (this._client) {
+      try { this._client.reconnect() } catch (e) {}
+    }
+    this.rebuild()
+  },
+
+  // ---------- code ----------
+  openCode(codeId) {
+    var S = this.S
+    S.codeId = codeId || ''
+    S.codeFrom = S.page === 'code' ? (S.codeFrom || 'chat') : S.page
+    S.codeLoading = false
+    S.page = 'code'
+    this.rebuild()
+    this.loadCodeIfNeeded()
+  },
+
+  loadCodeIfNeeded() {
+    var S = this.S
+    var text = S.data.codeBlocks[S.codeId] || ''
+    if (text) return
+    if (this.onlineNow() && this._client && S.codeId) {
+      S.codeLoading = true
+      try { this._client.requestCode(S.codeId, '', 0, 400) } catch (e) {}
+      this.rebuild()
+      var self = this
+      this.setTimer('code', function () {
+        if (self.S && self.S.codeLoading) {
+          self.S.codeLoading = false
+          self.rebuild()
+        }
+      }, 4000)
+    } else {
+      S.codeLoading = false
+    }
+  },
+
+  // ---------- approval ----------
+  showApproval(payload) {
+    var S = this.S
+    var ap = {
+      id: payload.approvalId || payload.id || ('ap-' + Date.now()),
+      kind: payload.kind || '',
+      title: payload.title || '需要批准',
+      target: payload.target || '',
+      detail: payload.detail || '',
+      options: payload.options || [],
+      timeoutSec: payload.timeoutSec || 60,
+      ts: payload.ts || Date.now(),
+      sessionId: payload.sessionId || ''
+    }
+    S.approval = ap
+    S.approvalRemaining = ap.timeoutSec
+    S.approvalFrom = S.page === 'approval' ? S.approvalFrom : (S.page || 'chat')
+    S.page = 'approval'
+    S.keyboard = false
+    S.toc = false
+    S.showModal = false
+    S.exitModal = false
+    this.vibrateApproval()
+    this.rebuild()
+    this.startApprovalTimer()
+  },
+
+  vibrateApproval() {
+    var vib = this.S && this.S.settings ? this.S.settings.vib : 'heavy'
+    try {
+      if (vib === 'light') vibrator.vibrate({ mode: 'short' })
+      else vibrator.vibrate({ mode: 'long' })
+    } catch (e) {}
+  },
+
+  startApprovalTimer() {
+    var self = this
+    this.clearTimer('approval')
+    this.setTimer('approval', function () {
+      if (!self.S || !self.S.approval) return
+      self.S.approvalRemaining = (self.S.approvalRemaining || 0) - 1
+      if (self.S.approvalRemaining <= 0) {
+        self.resolveApproval('deny', 'timeout', '已超时默认拒绝')
+        return
+      }
+      self.rebuild()
+      self.startApprovalTimer()
+    }, 1000)
+  },
+
+  onApprove(opt) {
+    if (!opt) return
+    var decision = opt.decision || approvalDecision(opt)
+    this.resolveApproval(decision, 'resolved', '已处理：' + (opt.label || decision))
+  },
+
+  resolveApproval(decision, reason, toastMsg) {
+    var S = this.S
+    var ap = S.approval
+    if (!ap) return
+    this.clearTimer('approval')
+    try {
+      if (this._client) this._client.sendApprovalResult(ap.id, decision)
+    } catch (e) {}
+    S.approval = null
+    S.approvalRemaining = 0
+    var back = S.approvalFrom && S.approvalFrom !== 'approval' ? S.approvalFrom : 'chat'
+    S.page = back
+    if (toastMsg) this.toast(toastMsg)
+    this.rebuild()
+    if (back === 'chat') this.scrollChatToBottom()
+  },
+
+  onApprovalDone(payload) {
+    var S = this.S
+    if (!S.approval) return
+    if (payload.approvalId && S.approval.id && payload.approvalId !== S.approval.id) return
+    this.clearTimer('approval')
+    S.approval = null
+    S.approvalRemaining = 0
+    var back = S.approvalFrom && S.approvalFrom !== 'approval' ? S.approvalFrom : 'chat'
+    S.page = back
+    this.rebuild()
+    if (back === 'chat') this.scrollChatToBottom()
+  },
+
+  // ---------- rebuild all view models ----------
+  rebuild() {
+    var S = this.S
+    if (!S) return
+    var settings = S.settings
+    var theme = settings.theme
+    var themeObj = themeByKey(theme)
+    var accent = themeObj.color
+    var metrics = sizeMetrics(settings.size)
+    var data = S.data
+    var kb = !!S.keyboard
+    var conn = this._conn || { online: false, phase: 'offline', events: [], stats: {}, notice: '', reasonText: '' }
+    var online = !!conn.online
+
+    this._online = online
+    this.theme = theme
+    this.accent = accent
+    this.page = S.page
+    this.online = online
+    this.hideKb = !kb
+
+    // icons
+    this.icons = {
+      back: icon('caret-left', 'white', 32),
+      chev: icon('caret-right', 'gray', 24),
+      arrowUp: icon('arrow-up', 'white', 32),
+      x: icon('x', 'white', 32),
+      wifiSlash: icon('wifi-slash', 'gray', 24),
+      list: icon('list', 'white', 32),
+      image: icon('image', theme, 32),
+      warning: icon('warning', 'white', 24)
+    }
+    this.primaryBtnStyle = 'background-color:' + accent + ';'
+    this.sendBtnStyle = 'background-color:' + accent + ';'
+    this.cursorStyle = 'color:' + accent + ';'
+    this.reconnectStyle = 'background-color:' + accent + ';'
+
+    // ---- shared status ----
+    var assistant = data.assistant || { name: 'Muse', avatar: ICON_AVATAR_DEFAULT }
+    this.avatarSrc = settings.avatarSrc || assistant.avatar || ICON_AVATAR_DEFAULT
+    this.sideName = assistant.name || 'Muse'
+    var dotColor = '#30d158'
+    var statusText = assistant.name || 'Muse'
+    var tagClass = ''
+    if (!online) {
+      dotColor = '#5a5a5e'
+      statusText = '未连接'
+      tagClass = 'headtag-off'
+    } else if (S.status === 'thinking') {
+      dotColor = '#ffd60a'; statusText = '思考中'; tagClass = 'headtag-busy'
+    } else if (S.status === 'replying') {
+      dotColor = '#ffd60a'; statusText = '回复中'; tagClass = 'headtag-busy'
+    } else if (S.status === 'searching') {
+      dotColor = '#ffd60a'; statusText = '搜索中'; tagClass = 'headtag-busy'
+    }
+    this.dotStyle = 'background-color:' + dotColor + ';'
+    this.statusText = statusText
+    this.tagClass = tagClass
+
+    // ---- chat ----
+    var headH = kb ? 30 : 58
+    var padB = kb ? 305 : 28
+    var offH = online ? 0 : 22
+    var barH = kb ? 42 : 46
+    this.chatRootStyle = 'padding-bottom:' + padB + 'px;'
+    this.chatHeadStyle = 'height:' + headH + 'px;'
+    var avaSize = kb ? 28 : 46
+    this.avaWrapStyle = 'width:' + avaSize + 'px;height:' + avaSize + 'px;'
+    this.avaStyle = 'width:' + avaSize + 'px;height:' + avaSize + 'px;border-radius:50%;'
+    this.chatScrollH = Math.max(40, PAGE_H - 28 - padB - headH - offH - barH - 6)
+    this.inputPlaceholder = online ? '发消息…' : '未连接 · 发送将排队'
+    this.inputPhClass = online ? 'input-ph' : 'input-ph input-ph-off'
+    var draftText = S.draft || ''
+    this.draftDisplay = draftText || '发消息…'
+    this.draftTextStyle = 'color:' + (draftText ? '#ffffff' : '#98989f') + ';'
+    this.showModal = !!S.showModal
+    this.exitModal = !!S.exitModal
+    this.toc = !!S.toc
+
+    var ctx = {
+      accent: accent,
+      theme: theme,
+      metrics: metrics,
+      mode: 'chat',
+      fullCard: false,
+      selectedOptions: S.selectedOptions,
+      windowSize: 20
+    }
+    var conv = findConv(data, S.activeConv) || data.conversations.main
+    var prepared = prepareConversation(conv, ctx)
+    var blocks = []
+    for (var mi = 0; mi < prepared.length; mi++) {
+      var pm = prepared[mi]
+      var roleCls = pm.role === 'user' ? 'msg-user' : 'msg-ai'
+      var bl = pm.blocks || []
+      for (var bi = 0; bi < bl.length; bi++) {
+        var b = bl[bi]
+        if (b.kind === 'bubble') {
+          var frags = []
+          var bf = b.frags || []
+          for (var fi = 0; fi < bf.length; fi++) {
+            var pf = bf[fi]
+            if (pf.kind === 'hr') frags.push({ kind: 'hr', style: pf.style })
+            else if (pf.kind === 'text') frags.push({ kind: pf.quote ? 'quote' : 'text', style: pf.style, quoteBarStyle: pf.quoteBarStyle, runs: pf.runs || [] })
+          }
+          blocks.push({ kind: 'bubble', rowClass: 'msg-row ' + roleCls, bubbleStyle: b.bubbleStyle + (pm.role === 'user' ? 'border-bottom-right-radius:5px;' : 'border-bottom-left-radius:5px;'), frags: frags })
+        } else if (b.kind === 'card') {
+          blocks.push({
+            kind: 'card',
+            rowClass: 'msg-row ' + roleCls,
+            cardClass: b.cardClass || 'phcard',
+            cardStyle: b.cardStyle || '',
+            icon: b.icon,
+            title: b.title,
+            sub: b.sub,
+            cardType: b.type,
+            cardId: b.id,
+            disabled: !!b.disabled
+          })
+        } else if (b.kind === 'options') {
+          var oitems = b.items || []
+          var optRow = 'opt-row ' + (pm.role === 'user' ? 'opt-row-user' : 'opt-row-ai')
+          for (var oi = 0; oi < oitems.length; oi++) {
+            blocks.push({
+              kind: 'opt',
+              rowClass: 'msg-row ' + roleCls,
+              optRowClass: optRow,
+              groupId: b.id || '',
+              optId: oitems[oi].id,
+              label: oitems[oi].label,
+              style: oitems[oi].style
+            })
+          }
+        }
+      }
+    }
+    this.chatBlocks = blocks
+    this.chatScrollBottom = 0
+
+    // ---- sidebar ----
+    this.sideItems = buildSidebarVM(theme)
+    this.sideScrollH = PAGE_H - 28 - 28 - 30
+    this.subScrollH = PAGE_H - 42 - 28 - 44
+
+    // ---- sidechats ----
+    this.sideChats = prepareSideChats(data.conversations.sides || [])
+
+    // ---- feed ----
+    this.feedItems = prepareFeedList(data.feed || [])
+    var feed = (data.feed || [])[S.feedIndex] || (data.feed || [])[0]
+    if (feed) {
+      this.feedDetailTitle = feed.title || ''
+      this.feedDetailTime = feed.time || ''
+      var feedCtx = {
+        accent: accent, theme: theme, metrics: metrics, mode: 'doc',
+        fullCard: false, selectedOptions: S.selectedOptions
+      }
+      this.feedFrags = normalizeFrags(prepareFragments(feed.fragments || [], feedCtx))
+    } else {
+      this.feedDetailTitle = ''
+      this.feedDetailTime = ''
+      this.feedFrags = []
+    }
+
+    // ---- goals ----
+    var goalsVM = prepareGoals(data.todayTasks || [], data.goals || [], S.goalsOpen || {})
+    this.todayItems = goalsVM.today
+    this.goalItems = goalsVM.goals
+
+    // ---- spaces ----
+    this.spaceList = prepareSpaceList(data.spaces || [])
+    var space = (data.spaces || [])[S.spaceIndex] || (data.spaces || [])[0]
+    if (space) {
+      this.spaceTitle = space.title || ''
+      this.spaceMeta = '更新于 ' + formatShort(space.updatedAt) + ' · rev ' + (space.rev || 0)
+      var rawItems = prepareSpaceVM(space, S.actionState || {}, { accent: accent })
+      this.spaceItems = flattenSpace(rawItems)
+    } else {
+      this.spaceTitle = ''
+      this.spaceMeta = ''
+      this.spaceItems = []
+    }
+    this.spaceScrollH = PAGE_H - 42 - 28 - 60
+
+    // ---- library ----
+    var libVM = prepareLibrary(data.library || {}, theme)
+    this.imageRows = libVM.imageRows
+    this.libDocs = libVM.docs
+
+    // ---- doc ----
+    var docs = (data.library && data.library.docs) ? data.library.docs : []
+    var doc = docs[S.docIndex] || docs[0]
+    if (doc) {
+      var docVM = prepareDocVM(doc, S.docChapter, S.bookmarks || {}, {
+        accent: accent, theme: theme, metrics: metrics, selectedOptions: S.selectedOptions
+      })
+      this.docTitle = docVM.title
+      this.docMeta = docVM.meta
+      this.docChapters = docVM.chapters
+      this.docBookmarkIcon = docVM.bookmarkIcon
+      this.docPrevStyle = docVM.prevStyle
+      this.docNextStyle = docVM.nextStyle
+      this.docFrags = normalizeFrags(docVM.frags)
+      this.tocTitle = '目录 · ' + docVM.title
+      if (S.docChapter >= docVM.totalChapters) S.docChapter = Math.max(0, docVM.totalChapters - 1)
+    } else {
+      this.docTitle = '文档'
+      this.docMeta = ''
+      this.docChapters = []
+      this.docFrags = []
+      this.docPrevStyle = 'opacity:0.4;'
+      this.docNextStyle = 'opacity:0.4;'
+      this.tocTitle = '目录'
+    }
+    this.docScrollH = PAGE_H - 42 - 28 - 38 - 22 - 42
+    this.tocScrollH = 326
+
+    // ---- settings ----
+    var setVM = prepareSettingsVM(settings, { online: online }, this._deviceInfo || {})
+    this.sizeItems = setVM.sizeItems
+    this.vibItems = setVM.vibItems
+    this.dots = setVM.dots
+    this.diagSub = setVM.diagSub
+    this.diagIcon = setVM.diagIcon
+    var aboutLines = String(setVM.about || '').split('\n')
+    this.about1 = aboutLines[0] || ''
+    this.about2 = aboutLines[1] || ''
+
+    // ---- diagnostics ----
+    var connView = {
+      online: online,
+      phase: conn.phase,
+      notice: conn.notice,
+      reasonText: conn.reasonText,
+      stats: conn.stats || {},
+      events: conn.events || [],
+      accent: accent
+    }
+    var diagVM = prepareDiagnosticsVM(connView, this._deviceInfo || {})
+    this.diagDotStyle = diagVM.statusDotStyle
+    this.diagStatusText = diagVM.statusText
+    this.diagDetail = diagVM.detail
+    this.diagStatsText = diagVM.statsText
+    this.diagItems = diagVM.items
+    this.diagEmptyText = diagVM.emptyText
+    this.diagScrollH = 190
+
+    // ---- approval ----
+    var ap = S.approval
+    if (ap) {
+      var apVM = prepareApprovalVM(ap, S.approvalRemaining, accent)
+      this.approvalActive = true
+      this.approvalTitle = apVM.title
+      this.approvalTarget = apVM.target
+      this.approvalDetail = apVM.detail
+      this.approvalTimerText = apVM.timerText
+      this.approvalOptions = apVM.options.map(function (o) {
+        return {
+          id: o.id, label: o.label, decision: o.decision, style: o.style,
+          textStyle: 'color:' + (o.style.indexOf('#ff6961') >= 0 ? '#ff6961' : '#ffffff') + ';'
+        }
+      })
+      this.approvalWarningIcon = apVM.warningIcon
+    } else {
+      this.approvalActive = false
+      this.approvalOptions = []
+    }
+
+    // ---- code ----
+    var codeText = data.codeBlocks ? (data.codeBlocks[S.codeId] || '') : ''
+    var codeVM = prepareCodeVM(S.codeId, codeText, !!S.codeLoading, accent)
+    this.codeMeta = codeVM.meta
+    this.codeLines = codeVM.lines
+    this.codeEmpty = codeVM.empty
+    this.codeEmptyText = codeVM.emptyText
+    this.codeScrollH = PAGE_H - 42 - 24 - 36 - 22
+
+    // ---- image ----
+    this.imageState = S.imageState
+    this.imageTitle = S.imageTitle || '图片'
+    this.imageSub = S.imageSub || ''
+    this.imageSrc = S.imageSrc || ''
+    this.imageWaitIcon = icon('image', theme, 32)
+    this.imageWarnIcon = icon('warning', 'orange', 32)
+
+    // keep page in sync
+    this.page = S.page
+  }
+}
+</script>

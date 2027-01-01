@@ -1,0 +1,120 @@
+{
+  "timestamp": 1735620000000,
+  "scenarios": {
+    "hello": {
+      "readyEvents": [
+        "band-ready",
+        "phone-ready"
+      ],
+      "bandState": "ready",
+      "phoneState": "ready",
+      "bandPeerRole": "phone",
+      "phonePeerRole": "band",
+      "incompatibleVersion": 99,
+      "incompatibleErrCodes": [],
+      "replyErrFrames": [
+        {
+          "v": 1,
+          "id": "b-1",
+          "type": "err",
+          "payload": {
+            "code": "version_incompatible",
+            "got": 99,
+            "want": 1,
+            "ref": "p-9"
+          }
+        }
+      ]
+    },
+    "smallChat": {
+      "sentFrameId": "b-2",
+      "firstPayload": {
+        "clientMsgId": "c-1",
+        "sessionId": "main",
+        "text": "帮我看看 MC 服务器还活着吗",
+        "ts": 0
+      },
+      "receivedCount": 2,
+      "ackedTypes": [
+        "send"
+      ],
+      "dupReceivedClientMsgIds": [
+        "c-2"
+      ]
+    },
+    "largeReply": {
+      "frameId": "p-2",
+      "replyCount": 1,
+      "textMatches": true,
+      "chunksSent": 9,
+      "ackedIds": [
+        "p-2"
+      ],
+      "phoneStats": {
+        "txFrames": 10,
+        "txBytes": 7467,
+        "rxFrames": 11,
+        "rxBytes": 839,
+        "retries": 0,
+        "chunksSent": 9,
+        "chunksRecv": 0,
+        "state": "ready"
+      }
+    },
+    "droppedChunk": {
+      "repliesBeforeAdvance": 0,
+      "repliesAfterAdvance": 1,
+      "retries": 1,
+      "chunksSent": 7
+    },
+    "approvalPriority": {
+      "orderAfterFirstFlush": [
+        "approval"
+      ],
+      "finalOrder": [
+        "approval",
+        "reply"
+      ],
+      "flushRounds": 9
+    },
+    "heartbeatOfflineReconnect": {
+      "offlineReason": "heartbeat_timeout",
+      "stateOffline": "offline",
+      "receivedWhileOffline": 0,
+      "stateAfterReconnect": "ready",
+      "receivedText": "离线排队消息",
+      "receivedClientMsgId": "q-1",
+      "syncs": [
+        {
+          "ts": 50010,
+          "pending": [
+            "q-1"
+          ],
+          "lastMessageId": "m-9"
+        }
+      ]
+    },
+    "transportClose": {
+      "state": "offline",
+      "closeEvent": {
+        "code": 1006,
+        "data": "peer gone"
+      }
+    },
+    "ackTimeout": {
+      "ackTimeoutIds": [
+        "b-2"
+      ]
+    },
+    "checksumError": {
+      "errorCodes": [
+        "checksum_mismatch"
+      ]
+    },
+    "cancelLateChunk": {
+      "errorCodes": [
+        "cancelled"
+      ]
+    }
+  }
+}
