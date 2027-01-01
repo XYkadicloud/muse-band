@@ -127,6 +127,12 @@ CI 执行 `gradle testDebugUnitTest assembleDebug --stacktrace --no-daemon --con
   - JVM 单测：17 项（ActivityLogFormatting 3 / DiagnosticSanitizer 5 / SyncReducer 6 / ThemeColorValidator 3），failures 0、errors 0。
   - APK：`54,743,199` 字节，181 entries，SHA-256 `4702f171f83b0555dbcb2d71e450a1e834f045e5f98989b748fd7196d4b726bd`；`package: name='com.museband.app' versionCode='1' versionName='1.0.0'`，`targetSdkVersion:'37'`，`application-label:'Muse 同步器'`；`arm64-v8a` 与 `x86_64` 原生库均存在，`assets/chaquopy/app.imy` 等 Python 资产存在。
   - 历史修复：`71d786b` 修复 SDK 安装步骤；`7983745` 修复 `PythonBridge.kt:263` 可空 `PyObject?` 调用（`UNSAFE_CALL`）。
+- **最新 CI 实测结果（2027-01-01 续跑，run 53116393203 / 提交 77f0fa9）**：
+  - 真实 `musegadget` SDK（54 文件）随 Chaquopy 打包；`muse_sync/pairing.py`、`sdk_env.py`、BLE 配对 Kotlin 模块、Miuix UI 重写均编译通过。
+  - JVM 单测 27 项（含 Robolectric 4.18.1 + Compose 截图测试 5 项）全过；CI 上传 `ui-screenshots`（8 张 PNG）与 `android-test-reports`。
+  - 同签名：`MUSE_KEYSTORE_*` 注入的 PKCS12 签出 debug APK；`verify_signing.py --check-apk` PASS，证书 SHA-256 `1c4cac7f425df062c79373a6075b4f293365f0cdcaccef551c6bbe89203c3817`，与 Vela RPK 一致。
+  - APK：`55,626,390` B / 182 entries / SHA-256 `c75e8f0e46d86898166e6310a515f0afa4ff637db94b829954913e6c91f4a8bb`；包名/版本/arm64/x86_64/Chaquopy 资产检查通过。
+  - Manifest 新增 `BLUETOOTH_ADVERTISE`、`BLUETOOTH`/`BLUETOOTH_ADMIN`（maxSdk 30）、`uses-feature bluetooth_le`；Robolectric 测试配置见 `build.gradle.kts`。
 
 ## 6. 已做的本地静态校验（无 JDK/Android SDK/Gradle）
 
@@ -145,8 +151,8 @@ CI 执行 `gradle testDebugUnitTest assembleDebug --stacktrace --no-daemon --con
 - 批准通知强震强度、锁屏/息屏行为、通知按钮在后台限制下的可用性未验收。
 - 前台服务在 MIUI/HyperOS 后台策略、电池白名单、Doze 下的保活与重连未验收。
 - 真机内存/启动耗时/Chaquopy arm64 Python 3.12 + cryptography/cffi 运行时加载未实测（仅核对 wheel 存在与构建配置）。
-- 真实 Muse Gadgets SDK（`musegadget`）未打包进 APK：当前 `fake_sdk=False` 启动会因找不到 SDK 降级 `fake_sdk=True`，真机真实 SDK 同步（WSS/配对/对话/批准）未验收。
-- 未做模拟器运行/截图、未做 Robolectric 或 Compose UI 无头截图；`MainActivity`/Miuix 界面仅静态核对 API，未在设备渲染。
+- 真实 Muse Gadgets SDK 已打包进 APK 并有本地测试与编译验证，但真机联网同步（WSS/配对/对话/批准）、同机 Muse app BLE 配对未验收。
+- Robolectric 无头截图已完成 8 张并目视检查（见 `docs/UI验收记录.md` §5），但未在真机/模拟器实际交互，权限弹窗与 BLE 广播未真机验证。
 - GitHub Actions 已验证 JVM 单测与 debug APK 构建/打包；**APK 未安装到真机/模拟器运行**，服务启动、Chaquopy 运行时加载、Python 真实 SDK 连接均未验收。
 
 ## 8. 编译风险点与已解决项（主代理看 CI 日志时关注）

@@ -1,6 +1,6 @@
 # PROGRESS
 
-> 更新时间：2027-01-01 09:00 UTC（续跑 · 真实 SDK 打包 + BLE 配对 + Miuix UI 重写 + 两端同签名，CI 验证中）
+> 更新时间：2027-01-01 09:05 UTC（续跑 · 真实 SDK 打包 + BLE 配对 + Miuix UI 重写 + 两端同签名，CI 全绿）
 
 ## 本轮续跑状态（2027-01-01）
 
@@ -9,8 +9,16 @@
 - [x] 同步器 UI 按 Miuix 规范重写（`ui/SyncScreen.kt`）：Scaffold+TopAppBar 折叠、LazyColumn、SmallTitle+Card、SwitchPreference/BasicComponent/TextField/Button/TabRowWithContour；新增「设备配对」区（BLE 名/配对状态/Token 密文输入/开始停止配对/权限请求）；状态与动作解耦（`SyncScreen(state, actions)` + `SyncActions`）。
 - [x] 两端同签名：`tools/signing/make_dev_signing.sh`、`verify_signing.py`、README、`docs/签名对齐.md`；密钥生成到仓库外 `/root/muse-band/signing` 并上传 GitHub Actions secrets（名称记录在文档，值未入库）；CI 还原签名、校验 RPK/APK 证书一致并清理。
 - [x] Robolectric 无头截图测试 `SyncScreenScreenshotTest.kt`（4 场景：未连接/已连接+批准/配对中/深色），CI 上传 `ui-screenshots`。
-- [ ] CI 构建与截图自查（等待本次推送的 workflow 结果后补填）。
+- [x] CI 构建与截图自查：`ci-tests`（run 53115946059，5aa0bff）、`build-vela-rpk`（run 53115946086，5aa0bff）、`build-android-apk`（run 53116393203，77f0fa9）全部成功。
 - [ ] 真机验收（真实互联/同签名互通/BLE 配对/联网往返）仍无法在容器完成，明确标注未验收。
+
+### CI 结果与产物（2027-01-01）
+
+- JVM 单测 27 项全过（含 Robolectric 无头截图 5 项：4 场景 + 1 滚动区块场景）；Python 93 项、Node 43 项全过。
+- 无头截图 8 张（`ui-screenshots`，备份 `/root/muse-band/artifacts/ui-screenshots/`）：`01-disconnected-unpaired`、`02-connected-paired-approval`、`03-pairing-busy`、`04-dark-connected`、`05-pairing-section`、`06-appearance-section`、`07-approvals-section`、`08-logs-section`；已逐张目视检查（Miuix 浅/深色、配对/Token/主题/批准/日志/诊断/未验收区，修复未验收卡片宽度）。
+- APK：`55,626,390` B / 182 entries / SHA-256 `c75e8f0e46d86898166e6310a515f0afa4ff637db94b829954913e6c91f4a8bb`；证书 SHA-256 `1c4cac7f425df062c79373a6075b4f293365f0cdcaccef551c6bbe89203c3817`。
+- RPK normal：`962,094` B / SHA-256 `8067fd26939f09d6d492b72e4031d438895e2604a4f48ec660fbf584f23eee53`；JSC：`938,963` B / SHA-256 `f802fa351945d97eeab2e6e630b2a6a416a7f130e78b2bd26c4cb97035386938`；两者证书指纹与 APK 一致（`signing-verify.txt` PASS）。
+- 修复的 CI 问题：Python 3.12 job 补装 `cryptography/websockets/certifi`；`verify_signing.py` 兼容 JSC 构建 `hash.json` 中 `.js→.jsc` 替换；APK 证书解析在 apksigner 输出格式变化时回退内置 v2/v3 解析。
 
 ### 本地验证
 

@@ -56,3 +56,22 @@
 2. 真机圆角实际裁切、系统字体覆盖（生僻字/日文/符号）、PNG8+tRNS 透明在 Vela `<image>` 的解码表现。
 3. 真机滚动帧率、内存、键盘首次弹出耗时、长消息 400 字/段表现。
 4. Vela 端实际构建结果见 `docs/交付说明.md` §3（GitHub Actions `build-vela-rpk` 成功：normal 964,113 B / JSC 940,999 B，均含 `pages/index/index.{js,jsc}` 与 `components/InputMethod/`，manifest `com.museband.app` 1.0.0/1）。
+
+## 5. Android 同步器 Miuix 无头截图验收（2027-01-01 续跑）
+
+- 工具：`SyncScreenScreenshotTest`（Robolectric 4.18.1 NATIVE 图形 + Compose UI Test，`@Config(sdk=[35])`），CI run 53116393203，`ui-screenshots` artifact 8 张 PNG，备份 `/root/muse-band/artifacts/ui-screenshots/`。
+- 规范依据：`skills/miuix`（0.9.5-rc08）：Scaffold + TopAppBar（折叠大标题）、LazyColumn（`overScrollVertical` + `overscrollEffect=null` + contentPadding/insets）、SmallTitle 分组 + 12dp 边距 Card、SwitchPreference/BasicComponent/TextField/Button/TextButton/TabRowWithContour、语义色（浅/深色由 MiuixTheme 提供，无写死黑白、无 emoji）。
+
+| 截图 | 场景 | 检查结论 |
+|---|---|---|
+| `01-disconnected-unpaired.png` | 未启动/未连接/未配对（浅色） | 通过。Miuix 大标题与分组卡片；连接状态红、Python 桥接红；设备配对区 BLE 名称/配对状态/Token 未保存可见。 |
+| `02-connected-paired-approval.png` | 已连接/已配对/待批准/日志（浅色） | 通过。连接绿、SDK 模式、统计与最后活动；服务运行中本地回环禁用并说明。 |
+| `03-pairing-busy.png` | 配对中（浅色） | 通过。连接中黄、配对中状态、BLE GATT 通道、Python 就绪。 |
+| `04-dark-connected.png` | 已连接（深色） | 通过。深色主题背景/卡片/文字对比度正常，状态色可读。 |
+| `05-pairing-section.png` | 滚动到设备配对 | 通过。BLE 名称、配对状态、Token 已保存（不显明文）、密文输入框、开始配对广播按钮、Muse app 添加设备说明。 |
+| `06-appearance-section.png` | 滚动到外观同步/电池白名单 | 通过。当前主题色/助手名/头像/主题版本、7 个预设色点（48dp 热区、选中描边）、#rrggbb 输入与保存、仅同步范围说明、电池优化状态与打开设置按钮。 |
+| `07-approvals-section.png` | 滚动到待处理批准/日志/诊断/未验收项 | 通过。批准按钮允许/拒绝主次样式；日志 TabRow 全部/接收/发送 + 等宽脱敏行；诊断白名单说明；未验收项卡片宽度已修至与其它卡片对齐。 |
+| `08-logs-section.png` | 滚动到日志/诊断/未验收项 | 通过。空/非空日志、清空按钮、脱敏字段、未验收清单（含真实 SDK 联网与 BLE 真机）。 |
+
+- 发现并修复：`未验收项` 卡片未 `fillMaxWidth()` 导致比其它分组窄（提交 `77f0fa9`）；`05`/`06`/`07`/`08` 为修复后最终截图。
+- 未验收：真机/模拟器实际渲染与交互、BLE 权限弹窗、通知栏与软键盘行为、长列表滚动性能；截图仅验证 Robolectric 静态渲染。
