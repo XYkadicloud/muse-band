@@ -196,6 +196,8 @@ class MuseSyncBridge(object):
             self._proxy = _RealSessionProxy(self._real_runtime)
             self.adapter = MuseSdkAdapter(session=self._proxy, host_provider=self._health_provider,
                                           model_id=model_id, model_name=model_name, guide=guide)
+            # SDK has no approval-reply API; relay approval results via main chat.
+            self.adapter.relay_approval_via_chat = True
             self.sdk_session = self._proxy
         else:
             self.adapter = MuseSdkAdapter(session=self.sdk_session, host_provider=self._health_provider,

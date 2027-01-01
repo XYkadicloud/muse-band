@@ -439,6 +439,20 @@ class ServerRoundTripTest(unittest.TestCase):
         self.assertEqual(fx.of('reply')[-1]['messageId'], 'a-act')
 
 
+class ApprovalRelayTest(unittest.TestCase):
+    def test_real_adapter_relays_approval_result_via_chat(self):
+        sdk = FakeSession()
+        adapter = MuseSdkAdapter(session=sdk)
+        adapter.relay_approval_via_chat = True
+        payload = adapter.create_approval_request('安装应用', target='apk', timeout_sec=30)
+        res = adapter.resolve_approval(payload['approvalId'], 'once', by='band')
+        self.assertEqual(res['decision'], 'once')
+        self.assertTrue(any(c['op'] == 'send_chat' for c in sdk.calls))
+        msg = sdk.calls[-1]['message']
+        self.assertIn(payload['approvalId'], msg)
+        self.assertIn('once', msg)
+
+
 class BridgeContractTest(unittest.TestCase):
     def test_bridge_fake_sdk_full_flow_and_json_contract(self):
         tmp = tempfile.mkdtemp(prefix='muse-bridge-test-')
