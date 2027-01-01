@@ -20,11 +20,11 @@
 | 动态 / 目标 / 待办 / 今日任务 / 空间 / 资源库数据 | **未提供** | SDK 无对应 API；走自建数据通道：Muse 设备命令 / 手机 `publish_data` 推结构化 JSON，手机 `BoardStore` 缓存校验后经协议 `data` 帧转发手环；或经 `request()` 读文件/历史（以阶段 0 实测为准） | 代码核实（SDK 未提供） |
 | 自定义设备命令注册 | 提供 | 继承 `Service`，覆盖 `describe()` 返回 `DeviceDescription(node_id, display_name, version, commands, model_id, model_name, guide)`；覆盖 `run_command(name, params, timeout_ms=None)` 同步返回 `{"ok": True, "payload": ...}` / `{"ok": False, "error": ...}` | 代码核实 |
 | 设备说明 guide | 提供 | `DeviceDescription.guide` 为 Markdown，最大 4096 字节；`device.guide` 命令由会话自带回答 | 代码核实 |
-| 配对 | Linux 提供（BlueZ） | `pair.pair(...)` 需 BlueZ/蓝牙适配器；Android 端未实现 BLE 配对，退路是把 Linux 配对产生的状态文件（identity/pairing/token）放入 App 私有目录；会话文件格式一致 | 代码核实；Android 路径未验证 |
+| 配对 | Linux 提供（BlueZ），Android 走 SDK 的 BLE setup 协议 | 手机端以 BLE 外设广播 `SetupController/PairingSession`（同机 Muse app → 设置 → 设备 → 添加设备），`muse_sync/pairing.py` + `bluetooth/BleTransport.kt` 驱动；同时兼容把 Linux 配对产生的状态文件放入 App 私有目录 | 代码核实 + 本地单元测试；真机 BLE 配对未验收 |
 | 语音 / 图像发送 / TTS | SDK 提供但**本项目不用** | `send_voice` / `send_image` / `stream_tts` 存在，但任务书明确不做语音通话/语音输入/音频转发，不接入；图片仅走自建低清压缩通道 | 代码核实 |
 | 本地 Unix socket | SDK 提供（Linux） | `Service.serve_local(path)`；Android 改为 Chaquopy 进程内调用，不启动本地 socket | 代码核实 |
 | 状态文字 | 部分提供 | `agent.status` 的 `activity_code`（`thinking/planning/researching/searching/responding/generating/processing/executing/working/speaking` 等）映射到协议 `thinking/replying/searching`；SDK 不保证一定发送 | 代码核实 |
-| 真实 `musegadget` 安装包 | **仓库/APK 未打包** | `fake_sdk=False` 延迟 import；导入失败抛 `SdkUnavailableError`，Kotlin 自动降级 `fake_sdk=True`（FakeSdk 回显/脚本回复），状态 `sdkMode=fake` 并在 UI 提示「真机 SDK 同步未验收」 | 代码核实 + 本地假 SDK 测试 |
+| 真实 `musegadget` SDK | **已 vendor 进 APK** | 上游 `musegadget/` 原样置于 `android/app/src/main/python/musegadget`（Apache-2.0，见 `docs/SDK许可说明.md`），Chaquopy 随 APK 打包；`sdk_env.py` 适配 Android 环境（state_dir、certifi CA、pwd/fcntl 垫片）。`fake_sdk=False` 启动真实 `Service.run()`，未配对/无 token 时后台等待；导入或初始化失败才降级 `fake_sdk=True` 并在 UI 标注 | 代码核实 + 本地 93 项 Python 测试；真机联网未验收 |
 
 ## 2. 实现映射
 
@@ -40,16 +40,19 @@
 ### 2.2 `server.py` / `bridge.py`
 
 - `PhoneSyncServer` 使用 `MuseSdkAdapter`；收到 `send` → 去重（`clientMsgId` 幂等）→ `adapter.send_chat` → 完整回复到达后 `preprocess.buildMessage` 成片段 → 协议 `reply` 一次下发。
-- `MuseSyncBridge(state_dir, sdk_token_path, fake_sdk, host_provider)`：Kotlin 经 Chaquopy 调用的稳定门面；真 SDK 路径在后台线程跑 `Service.run()`，延迟 import；失败由 Kotlin 降级 FakeSdk。
+- `MuseSyncBridge(state_dir, sdk_token_path, fake_sdk, host_provider)`：Kotlin 经 Chaquopy 调用的稳定门面；真 SDK 路径在后台线程跑 `Service.run()`，延迟 import；未配对时后台等待，导入/初始化失败才由 Kotlin 降级 FakeSdk。
+- `sdk_env.py`：`configure_android_env()` 在 import SDK 前设置 `MUSEGADGET_STATE_DIR`、私有 `DEFAULT_STATE_DIR`、`SSL_CERT_FILE`（certifi 或 `chaquopy/cacert.pem`），并按需注入 `pwd`/`fcntl` 垫片与 `os.getuid/getgid` 兜底。
+- `pairing.py`：`save_sdk_token`（校验 `mgst_` 形状、0600 原子写入、不打印 token）、`get_ble_name`、`pairing_info`（只含非敏感字段）、`run_pairing(transport, state_dir, sdk_token, timeout_s)` 驱动上游 `SetupController` + `PairingSession`；BLE 传输适配 Kotlin `BleTransport`（`send_packet/mtu/attach_controller/disconnect/shutdown/is_open`）。
+- 主聊天映射：`server.py` 的 `main`/空/None 在 `sdk_adapter.py` 统一映射为真实 `LinkSession` 的 `None`，旁聊 ID 原样传递；`_TurnWrapper` 对齐真实 `MuseTurn`（acknowledge/complete(now)/Reply/AgentStatus）。
 - 状态/诊断 JSON 只含计数、状态、方向/类型/字节/时延等白名单字段，不含聊天正文、批准详情、头像 base64、token。
 
 ## 3. 未核实 / 待真机项（不得声称已验证）
 
-1. 真实 `musegadget` 联网配对、`send_chat` 往返、`subscribe_chat` 事件流（容器无 SDK 安装包、无账号 token、无网络验证）。
+1. 真实 `musegadget` 联网配对、`send_chat` 往返、`subscribe_chat` 事件流（SDK 已打包，但容器无账号 token、无真机网络验证）。
 2. `GET /chat/history?limit=N` 的真实响应结构；服务端是否开启 device-token 操作。
 3. `POST /fs/upload`、`GET /fs/raw` 在真机账号下的权限与返回。
 4. `agent.status` 是否稳定下发 `researching/searching`（决定「搜索中」是否出现）。
 5. `band.ask` 设备命令由 Muse 触发的真实行为，以及结果经主聊天回传后的 Muse 表现。
-6. Android 上拷贝 Linux 配对状态文件的兼容性（identity/pairing/token 文件格式与路径）；BLE 配对未实现。
-7. Android Chaquopy 下 `cryptography`/`websockets` 运行时加载与 `Service` 网络连接（APK 已成功构建并包含 arm64/x86_64 原生库，但未真机运行）。
+6. Android 真机 BLE 配对（`BleTransport` GATT 服务端/广播/加密握手）与同机 Muse app 配对流程；Android 上拷贝 Linux 配对状态文件的兼容性（identity/pairing/token 文件格式与路径）。
+7. Android Chaquopy 下 `cryptography`/`websockets`/`certifi` 运行时加载与 `Service` 网络连接（APK 已包含 arm64/x86_64 原生库，但未真机运行）。
 8. 无 Pillow 时头像压缩退化：真机若要 50×50 压缩，需后续在 Kotlin 侧用 `Bitmap` 压缩或引入可用 wheel（当前标注未完成）。

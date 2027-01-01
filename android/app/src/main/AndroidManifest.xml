@@ -9,11 +9,15 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- device.health 上报网络类型 -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- 小米穿戴开放接口（xms-wearable-lib，真机未验收）按需使用的蓝牙权限 -->
+    <!-- BLE 外设配对（Muse Gadget setup GATT 服务）与小米穿戴开放接口（xms-wearable-lib，真机未验收） -->
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission
         android:name="android.permission.BLUETOOTH_SCAN"
         android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <!-- 批准通知强震 -->
     <uses-permission android:name="android.permission.VIBRATE" />
 

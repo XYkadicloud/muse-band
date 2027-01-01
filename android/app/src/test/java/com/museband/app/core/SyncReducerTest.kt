@@ -69,6 +69,26 @@ class SyncReducerTest {
     }
 
     @Test
+    fun pairingUpdatedCarriesBleAndTokenState() {
+        val state = reduce(
+            SyncEvent.PairingUpdated(
+                PairingStatus(
+                    paired = false,
+                    label = "未配对",
+                    bleName = "MuseGadget1A2B3C",
+                    hasSdkToken = true,
+                    busy = true,
+                    detail = "广播中",
+                ),
+            ),
+        )
+        assertEquals("MuseGadget1A2B3C", state.pairing.bleName)
+        assertTrue(state.pairing.hasSdkToken)
+        assertTrue(state.pairing.busy)
+        assertEquals("广播中", state.pairing.detail)
+    }
+
+    @Test
     fun approvalsAreIdempotentAndResolvable() {
         val req = ApprovalRequest(id = "ap-1", title = "运行命令", options = listOf("allow", "deny"))
         var state = reduce(

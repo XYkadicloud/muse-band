@@ -6,6 +6,7 @@ on:
       - 'band/src/**'
       - 'band/package.json'
       - 'band/package-lock.json'
+      - 'tools/signing/**'
       - '.github/workflows/vela.yml'
   workflow_dispatch:
 
@@ -21,6 +22,42 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Restore signing material
+        working-directory: .
+        env:
+          MUSE_SIGNING_P12_B64: ${{ secrets.MUSE_SIGNING_P12_B64 }}
+          MUSE_SIGNING_PASSWORD: ${{ secrets.MUSE_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MUSE_SIGNING_P12_B64:-}" ] || [ -z "${MUSE_SIGNING_PASSWORD:-}" ]; then
+            echo "::error::Missing secrets MUSE_SIGNING_P12_B64 / MUSE_SIGNING_PASSWORD; refusing to build with toolkit default certificate"
+            exit 1
+          fi
+          umask 077
+          P12="${RUNNER_TEMP}/muse-signing.p12"
+          printf '%s' "${MUSE_SIGNING_P12_B64}" | tr -d '\n\r ' | base64 -d > "${P12}"
+          chmod 600 "${P12}"
+          openssl pkcs12 -in "${P12}" -nocerts -nodes -passin env:MUSE_SIGNING_PASSWORD -out "${RUNNER_TEMP}/key.raw"
+          openssl pkey -in "${RUNNER_TEMP}/key.raw" -out "${RUNNER_TEMP}/private.pem"
+          openssl pkcs12 -in "${P12}" -clcerts -nokeys -passin env:MUSE_SIGNING_PASSWORD -out "${RUNNER_TEMP}/cert.raw"
+          openssl x509 -in "${RUNNER_TEMP}/cert.raw" -out "${RUNNER_TEMP}/expected-cert.pem"
+          # 校验私钥与证书匹配
+          openssl pkey -in "${RUNNER_TEMP}/private.pem" -pubout -out "${RUNNER_TEMP}/key-pub.pem"
+          openssl x509 -in "${RUNNER_TEMP}/expected-cert.pem" -pubkey -noout -out "${RUNNER_TEMP}/cert-pub.pem"
+          cmp -s "${RUNNER_TEMP}/key-pub.pem" "${RUNNER_TEMP}/cert-pub.pem" || {
+            echo "::error::PKCS12 private key does not match certificate"
+            exit 1
+          }
+          mkdir -p band/sign/debug band/sign/release
+          install -m 600 "${RUNNER_TEMP}/private.pem" band/sign/debug/private.pem
+          install -m 644 "${RUNNER_TEMP}/expected-cert.pem" band/sign/debug/certificate.pem
+          install -m 600 "${RUNNER_TEMP}/private.pem" band/sign/release/private.pem
+          install -m 644 "${RUNNER_TEMP}/expected-cert.pem" band/sign/release/certificate.pem
+          rm -f "${RUNNER_TEMP}/key.raw" "${RUNNER_TEMP}/cert.raw" "${RUNNER_TEMP}/private.pem" \
+                "${RUNNER_TEMP}/key-pub.pem" "${RUNNER_TEMP}/cert-pub.pem"
+          echo "EXPECTED_CERT=${RUNNER_TEMP}/expected-cert.pem" >> "$GITHUB_ENV"
+          openssl x509 -in "${RUNNER_TEMP}/expected-cert.pem" -noout -subject -fingerprint -sha256
 
       - name: Install toolchain
         run: |
@@ -59,6 +96,15 @@ jobs:
                   assert 'pages/index/index.js' in names or 'pages/index/index.jsc' in names
                   assert any(n.startswith('components/InputMethod/') for n in names)
           PY
+          python3 ../tools/signing/verify_signing.py --check-rpk --rpk ../muse-band-normal.rpk --cert "${EXPECTED_CERT}" --report ../signing-report-normal.txt
+          python3 ../tools/signing/verify_signing.py --check-rpk --rpk ../muse-band-jsc.rpk --cert "${EXPECTED_CERT}" --report ../signing-report-jsc.txt
+          {
+            echo "== muse-band-normal.rpk =="
+            cat ../signing-report-normal.txt
+            echo
+            echo "== muse-band-jsc.rpk =="
+            cat ../signing-report-jsc.txt
+          } > ../signing-verify.txt
 
       - uses: actions/upload-artifact@v4
         with:
@@ -66,3 +112,20 @@ jobs:
           path: |
             muse-band-normal.rpk
             muse-band-jsc.rpk
+
+      - name: Upload signing verification summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vela-signing-report
+          path: signing-verify.txt
+          if-no-files-found: ignore
+
+      - name: Clean up signing material
+        if: always()
+        working-directory: .
+        run: |
+          rm -rf band/sign
+          rm -f "${RUNNER_TEMP}/muse-signing.p12" "${RUNNER_TEMP}/expected-cert.pem" \
+                "${RUNNER_TEMP}/private.pem" "${RUNNER_TEMP}/key.raw" "${RUNNER_TEMP}/cert.raw" \
+                "${RUNNER_TEMP}/key-pub.pem" "${RUNNER_TEMP}/cert-pub.pem"

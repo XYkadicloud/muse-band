@@ -19,6 +19,10 @@ data class ConnectionStatus(
 data class PairingStatus(
     val paired: Boolean = false,
     val label: String = "未配对",
+    val bleName: String = "",
+    val hasSdkToken: Boolean = false,
+    val busy: Boolean = false,
+    val detail: String = "",
 )
 
 data class ApprovalRequest(

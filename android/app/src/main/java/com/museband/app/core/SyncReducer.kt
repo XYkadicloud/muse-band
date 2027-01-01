@@ -4,6 +4,7 @@ sealed interface SyncEvent {
     data class ServiceChanged(val running: Boolean) : SyncEvent
     data class ConnectionChanged(val status: ConnectionStatus) : SyncEvent
     data class PairingChanged(val paired: Boolean, val label: String) : SyncEvent
+    data class PairingUpdated(val pairing: PairingStatus) : SyncEvent
     data class BridgeState(val ready: Boolean, val error: String? = null) : SyncEvent
     data class Activity(val entry: ActivityLogEntry) : SyncEvent
     data class ApprovalRequested(val approval: ApprovalRequest) : SyncEvent
@@ -38,8 +39,10 @@ object SyncReducer {
         is SyncEvent.ConnectionChanged -> state.copy(connection = event.status)
 
         is SyncEvent.PairingChanged -> state.copy(
-            pairing = PairingStatus(paired = event.paired, label = event.label),
+            pairing = state.pairing.copy(paired = event.paired, label = event.label),
         )
+
+        is SyncEvent.PairingUpdated -> state.copy(pairing = event.pairing)
 
         is SyncEvent.BridgeState -> state.copy(
             bridgeReady = event.ready,

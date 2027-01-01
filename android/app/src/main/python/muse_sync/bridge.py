@@ -27,8 +27,9 @@ from collections import deque
 from .store import BoardStore, MessageStore
 from .sdk_adapter import (
     MuseSdkAdapter, FakeSession, FakeSdk, SdkError, SdkUnavailableError,
-    DEVICE_GUIDE, PHONE_COMMAND_SPECS, compress_avatar,
+    DEVICE_GUIDE, PHONE_COMMAND_SPECS, compress_avatar, to_sdk_session_id,
 )
+from . import pairing as pairing_mod
 from .server import PhoneSyncServer
 
 
@@ -45,12 +46,13 @@ class _RealSessionProxy(object):
         return session
 
     async def send_chat(self, message, session_id=None, *, output_modality='text', device=None):
-        return await self._session().send_chat(message, session_id,
-                                               output_modality=output_modality, device=device)
+        return await self._session().send_chat(
+            message, to_sdk_session_id(session_id),
+            output_modality=output_modality, device=device)
 
     async def subscribe_chat(self, session_id=None, *, opened=None):
         session = self._session()
-        async for event in session.subscribe_chat(session_id, opened=opened):
+        async for event in session.subscribe_chat(to_sdk_session_id(session_id), opened=opened):
             yield event
 
     async def open_side_chat(self, session_id):
@@ -79,10 +81,8 @@ class _RealSdkRuntime(object):
     def start(self):
         if self.thread is not None:
             return
-        if self.state_dir:
-            os.environ.setdefault('MUSEGADGET_STATE_DIR', self.state_dir)
-        if self._sdk_token:
-            os.environ.setdefault('MUSEGADGET_SDK_TOKEN', self._sdk_token)
+        from .sdk_env import configure_android_env
+        configure_android_env(self.state_dir)
         try:
             from musegadget import config, device_guide, identity as identity_mod  # lazy
             from musegadget.executor import Account, Executor
@@ -90,6 +90,23 @@ class _RealSdkRuntime(object):
         except Exception as exc:
             raise SdkUnavailableError(
                 'musegadget SDK is not installed or cannot be imported: ' + type(exc).__name__)
+        token = self._sdk_token.strip() if isinstance(self._sdk_token, str) else None
+        if token:
+            try:
+                valid = bool(config._SDK_TOKEN.fullmatch(token))
+            except Exception:
+                valid = False
+            if not valid:
+                raise SdkUnavailableError('SDK token 格式无效，请从 gadgets.muse.ai 重新复制')
+        else:
+            try:
+                token = config.sdk_token()
+            except ValueError:
+                raise SdkUnavailableError('SDK token 格式无效，请从 gadgets.muse.ai 重新复制') from None
+            except OSError as exc:
+                raise SdkUnavailableError('无法读取 SDK token: ' + type(exc).__name__) from None
+        self._sdk_token = token
+        self.error = None
         bridge = self.bridge
         runtime = self
 
@@ -122,17 +139,20 @@ class _RealSdkRuntime(object):
             service = PhoneService(
                 identity=ident,
                 executor=executor_obj,
-                sdk_token=self._sdk_token,
+                sdk_token=token,
                 display_name='Muse Band Phone Sync',
                 model_id=bridge.model_id,
                 model_name=bridge.model_name,
                 guide=bridge.adapter.guide,
             )
-            service.current_session = None
             self.service = service
         except Exception as exc:
             self.error = exc
-            raise SdkUnavailableError('could not initialize musegadget service: ' + type(exc).__name__)
+            message = 'could not initialize musegadget service: ' + type(exc).__name__
+            detail = str(exc).strip()
+            if detail and 'mgst_' not in detail and len(detail) <= 120:
+                message += ': ' + detail
+            raise SdkUnavailableError(message) from None
 
         def run_loop():
             asyncio.set_event_loop(loop)
@@ -152,14 +172,18 @@ class _RealSdkRuntime(object):
             self.bridge.adapter.loop = loop
 
     def stop(self):
-        if self.service is not None and self.loop is not None:
+        service, loop, thread = self.service, self.loop, self.thread
+        if service is not None and loop is not None:
             try:
-                self.loop.call_soon_threadsafe(self.service.stop)
+                if not loop.is_closed():
+                    loop.call_soon_threadsafe(service.stop)
             except Exception:
                 pass
-        if self.thread is not None:
-            self.thread.join(timeout=5.0)
-            self.thread = None
+        if thread is not None:
+            thread.join(timeout=5.0)
+        self.thread = None
+        self.service = None
+        self.loop = None
         self.current_session = None
 
 
@@ -353,10 +377,88 @@ class MuseSyncBridge(object):
             base['themeColor'] = self.store.theme.get('themeColor')
             base['assistantName'] = self.store.theme.get('assistantName')
             base['stateDirConfigured'] = bool(self.state_dir)
+            base['pairing'] = self.pairing_status()
             return base
 
     def status_json(self):
         return json.dumps(self.status(), ensure_ascii=False)
+
+    def pairing_status(self):
+        """Non-sensitive pairing/identity summary (never token values)."""
+        try:
+            return pairing_mod.pairing_info(self.state_dir)
+        except Exception as exc:
+            return {
+                'paired': False,
+                'label': '未配对',
+                'nodeId': None,
+                'username': None,
+                'bleName': '',
+                'hasSdkToken': False,
+                'sdkTokenProblem': '配对状态读取失败（%s）' % type(exc).__name__,
+            }
+
+    def pairing_status_json(self):
+        return json.dumps(self.pairing_status(), ensure_ascii=False)
+
+    def ble_name(self):
+        try:
+            return pairing_mod.get_ble_name(self.state_dir)
+        except Exception:
+            return ''
+
+    def save_sdk_token(self, token):
+        """Validate and atomically save the SDK token; restart real SDK if running."""
+        with self._lock:
+            saved = pairing_mod.write_sdk_token(self.state_dir, token)
+            self._sdk_token = saved
+            if self._real_runtime is not None and self._started:
+                self._restart_real_runtime(token=saved)
+            return True
+
+    def _read_state_token(self):
+        state = self.state_dir or os.environ.get('MUSEGADGET_STATE_DIR')
+        if not state:
+            return None
+        try:
+            with open(os.path.join(state, 'sdk_token'), 'r', encoding='utf-8') as f:
+                token = f.read().strip()
+            return token or None
+        except OSError:
+            return None
+
+    def _restart_real_runtime(self, token=None):
+        rt = self._real_runtime
+        if rt is None:
+            return
+        was_started = self._started
+        try:
+            rt.stop()
+        except Exception:
+            pass
+        if self.adapter is not None:
+            self.adapter.loop = None
+        if token is None:
+            token = self._read_state_token()
+        if token is not None:
+            self._sdk_token = token
+        rt.state_dir = self.state_dir
+        rt._sdk_token = self._sdk_token
+        if was_started:
+            rt.start()
+            if self.adapter is not None:
+                self.adapter.loop = rt.loop
+
+    def refresh_sdk(self):
+        """Restart the real SDK runtime (e.g. after pairing saved new state)."""
+        with self._lock:
+            if self._real_runtime is None:
+                token = self._read_state_token()
+                if token is not None:
+                    self._sdk_token = token
+                return self.status()
+            self._restart_real_runtime()
+            return self.status()
 
     def diagnostics(self):
         with self._lock:

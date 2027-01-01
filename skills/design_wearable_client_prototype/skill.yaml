@@ -1,0 +1,30 @@
+name: design_wearable_client_prototype
+title: Design a Wearable Client Prototype
+description: Design and prototype a small wearable client from its platform limits, named design specification and reference screens, checked at real device size before delivery.
+category: Creation
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:347a8cfc-c1a6-492b-b797-bf03217bbb6e
+  - message:f0b46a72-ec54-4a47-828f-0887020eafa8
+  - message:5deb3433-5e92-49a9-bf93-24a8868cf19e
+  - message:9cce355b-b37b-4c05-b013-7bd3841e0982
+  - message:5af95616-ff3a-4464-aecb-641eec7bb142
+  - message:ffc20705-91f4-43f0-a697-fd94f65f8b3f
+  - message:71528605-f46f-405b-815f-7f335ac4476c
+  - message:cf2ebc0a-b79d-45e7-8117-9fe22bc77d66
+  - message:205b6cd3-f17a-4e49-971d-9ea1e1d679e6
+  - message:35d8f33e-2e7a-499c-a1f2-23a45befe45c
+  - message:cad559e3-7a62-4d61-abe8-21aff7143281
+  - message:b0b9aeea-5808-40d3-8a60-a1a01ca9358b
+  - message:be565a35-ef30-4f73-92f5-6cdf79b8ae6e
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: Wearable client design rounds in the 30 day window read the installed platform UI skill, official specification and supplied reference screens before proposing features, design within foreground, notification, memory and link limits, place identity and status where the reference puts them, use the agreed icon library with no emoji substitutes, keep controls inside the safe area at the specified element sizes, and deliver only after screenshot checks at real device size pass against the aligned specification
+    window_days: 30
+  rationale: On 2026-12-31 the user aligned a wearable client in detail, supplied a reference manual and screenshots of the phone client, and named the platform UI specification and an open source icon library. The assistant still asked approval and background questions that showed it had not learned the foreground only runtime, put avatar and status in a sidebar the reference does not use, and delivered a prototype with emoji instead of the icon library, controls touching the bezel, text unreadable at real size and an oversized avatar and name after the user had specified a small top avatar with the name overlapping it and thinking state replacing the name. He had already asked for repeated self checking against screenshots before delivery, and the second version repeated the size error. Skill search found a general website design skill and a generic prototype skill, neither covering wearable runtime limits, reference screen inventory, icon library discipline or real size acceptance, so a new skill is the fix.
+  needs_review: false
+  review_after: '2027-01-31 07:14:00+08:00'
+  reviewed_at: '2027-01-01 07:14:00+08:00'

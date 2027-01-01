@@ -16,3 +16,11 @@ local.properties
 .idea/
 .vscode/
 node_modules
+.mcp.json
+
+# 签名材料与本地配置（绝不进仓库）
+band/sign/
+android/signing/
+*.p12
+*.pfx
+.codebuddy/

@@ -491,7 +491,13 @@ class BridgeContractTest(unittest.TestCase):
         self.assertTrue(status['connected'])
         self.assertEqual(status['sdkMode'], 'fake')
         self.assertEqual(status['state'], 'ready')
-        self.assertNotIn('token', json.dumps(status).lower())
+        # Status may include the non-sensitive pairing summary (hasSdkToken /
+        # sdkTokenProblem), but never a token value or credential field.
+        self.assertNotIn('mgst_', json.dumps(status))
+        self.assertNotIn('access_token', json.dumps(status))
+        self.assertNotIn('refresh_token', json.dumps(status))
+        self.assertEqual(status['pairing']['paired'], False)
+        self.assertEqual(status['pairing']['hasSdkToken'], False)
 
         # chat via bridge (FakeSdk echoes)
         replies = []

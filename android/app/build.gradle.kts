@@ -4,6 +4,14 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// 两端同签名：Vela RPK 与 Android APK 共用同一张证书。
+// 密钥材料只通过环境变量/CI secrets 注入，绝不写进仓库。
+val museKeystorePath: String? = System.getenv("MUSE_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+val museKeystorePassword: String? = System.getenv("MUSE_KEYSTORE_PASSWORD")
+val museKeyAlias: String = System.getenv("MUSE_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "museband"
+val museKeyPassword: String? = System.getenv("MUSE_KEY_PASSWORD") ?: museKeystorePassword
+val requireMuseSigning: Boolean = System.getenv("REQUIRE_MUSE_SIGNING") == "1"
+
 android {
     namespace = "com.museband.app"
     // Miuix 0.9.5-rc08 的 AAR 元数据要求 compileSdk >= 37 且 minorApiLevel >= 2
@@ -27,9 +35,37 @@ android {
         }
     }
 
+    signingConfigs {
+        if (museKeystorePath != null) {
+            create("muse") {
+                val kf = file(museKeystorePath)
+                if (!kf.exists()) {
+                    throw org.gradle.api.GradleException("MUSE_KEYSTORE_PATH 指向的文件不存在")
+                }
+                storeFile = kf
+                storeType = "PKCS12"
+                storePassword = museKeystorePassword
+                keyAlias = museKeyAlias
+                keyPassword = museKeyPassword
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (museKeystorePath != null) {
+                signingConfig = signingConfigs.getByName("muse")
+            } else if (requireMuseSigning) {
+                throw org.gradle.api.GradleException("REQUIRE_MUSE_SIGNING=1 但未提供 MUSE_KEYSTORE_PATH")
+            }
+        }
         release {
             isMinifyEnabled = false
+            if (museKeystorePath != null) {
+                signingConfig = signingConfigs.getByName("muse")
+            } else if (requireMuseSigning) {
+                throw org.gradle.api.GradleException("REQUIRE_MUSE_SIGNING=1 但未提供 MUSE_KEYSTORE_PATH")
+            }
         }
     }
 
@@ -56,7 +92,17 @@ android {
 
     testOptions {
         unitTests {
-            isIncludeAndroidResources = false
+            isIncludeAndroidResources = true
+            all {
+                it.jvmArgs(
+                    "--add-opens=java.base/java.lang=ALL-UNNAMED",
+                    "--add-opens=java.base/java.util=ALL-UNNAMED",
+                )
+                it.systemProperty(
+                    "muse.screenshot.dir",
+                    project.layout.buildDirectory.dir("outputs/screenshots").get().asFile.absolutePath,
+                )
+            }
         }
     }
 }
@@ -76,6 +122,8 @@ chaquopy {
             // 不要放开版本，否则 pip 会选中 PyPI 最新版且无 Android wheel，触发源码编译失败
             install("cryptography==42.0.8")
             install("websockets")
+            // 上游 musegadget SDK 需要可读的系统 CA 包（Android 上由 certifi 提供 PEM）
+            install("certifi")
         }
     }
     sourceSets {
@@ -88,9 +136,14 @@ chaquopy {
 
 dependencies {
     implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc08")
+    implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc08")
     implementation("androidx.activity:activity-compose:1.13.1")
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("org.jetbrains.compose.ui:ui-test-junit4-android:1.13.0")
+    testImplementation("androidx.test:core:1.7.0")
+    debugImplementation("androidx.compose.ui:ui-test-manifest:1.13.0")
 }

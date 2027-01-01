@@ -256,6 +256,81 @@ class PythonBridge(private val context: Context) {
         }
     }
 
+    // ---- 配对 / BLE / 真实 SDK 控制 ----
+
+    /** 供前台服务在配对前确认 Python 已启动（不要求 bridge 已 start）。 */
+    fun ensurePythonStarted(): Boolean = ensurePython()
+
+    private fun stateDirPath(): String {
+        val dir = File(context.filesDir, "muse_sync").apply { mkdirs() }
+        return dir.absolutePath
+    }
+
+    /** 保存 SDK Token 到应用私有目录（不读取/不打印/不进日志）。 */
+    fun saveSdkToken(token: String): Boolean {
+        if (!ensurePython()) return false
+        val py = python ?: return false
+        val stateDir = stateDirPath()
+        setEnv(py, "MUSEGADGET_STATE_DIR", stateDir)
+        return try {
+            val module = py.getModule("muse_sync.pairing")
+            module.callAttr("save_sdk_token", stateDir, token)
+            true
+        } catch (t: Throwable) {
+            lastError = "保存 SDK Token 失败：${t.javaClass.simpleName}"
+            Log.w(TAG, "save sdk token failed", t)
+            false
+        }
+    }
+
+    fun bleName(): String? {
+        if (!ensurePython()) return null
+        val py = python ?: return null
+        val stateDir = stateDirPath()
+        setEnv(py, "MUSEGADGET_STATE_DIR", stateDir)
+        return try {
+            py.getModule("muse_sync.pairing")
+                .callAttr("get_ble_name", stateDir)
+                .toString()
+        } catch (t: Throwable) {
+            Log.w(TAG, "ble name failed", t)
+            null
+        }
+    }
+
+    /**
+     * 阻塞运行 BLE 配对广播窗口（由前台服务 IO 协程调用）。
+     * transport 为 BleTransport 实例，Python 侧通过回调 on_write/on_disconnect 驱动 SetupController。
+     */
+    fun runPairing(transport: Any, sdkToken: String, timeoutSec: Int): Boolean {
+        if (!ensurePython()) return false
+        val py = python ?: return false
+        val stateDir = stateDirPath()
+        setEnv(py, "MUSEGADGET_STATE_DIR", stateDir)
+        return try {
+            val module = py.getModule("muse_sync.pairing")
+            module.callAttr("run_pairing", transport, stateDir, sdkToken, timeoutSec)
+                .toBoolean()
+        } catch (t: Throwable) {
+            lastError = "BLE 配对失败：${t.javaClass.simpleName}: ${t.message?.take(100)}"
+            Log.w(TAG, "run pairing failed", t)
+            false
+        }
+    }
+
+    /** 配对完成后重启真实 SDK 运行时，尽快使用新配对连接。 */
+    fun refreshSdk(): Boolean {
+        val b = bridge ?: return false
+        return try {
+            b.callAttr("refresh_sdk")
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    fun pairingStatusJson(): String? = callJson("pairing_status_json")
+
     private fun setEnv(py: Python, key: String, value: String) {
         try {
             val os = py.getModule("os")

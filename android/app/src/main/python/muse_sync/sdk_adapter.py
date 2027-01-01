@@ -127,6 +127,19 @@ def map_activity_state(activity_code):
     return None
 
 
+def to_sdk_session_id(session_id):
+    """Map protocol session IDs to SDK/LinkSession IDs.
+
+    The phone protocol uses ``'main'`` for the main chat, while the real SDK
+    uses ``None`` for the main chat and a non-empty string for side chats.
+    Passing ``'main'`` to ``LinkSession.send_chat``/``subscribe_chat`` would
+    target a *side chat* named ``main`` instead of the main conversation.
+    """
+    if session_id is None or session_id == '' or session_id == 'main':
+        return None
+    return session_id
+
+
 def _final_text(payload):
     if not isinstance(payload, dict):
         return None
@@ -553,7 +566,8 @@ class MuseSdkAdapter(object):
 
     async def _send_and_collect(self, session_id, text, client_msg_id=None):
         sid = session_id or 'main'
-        turn = _TurnWrapper(sid)
+        sdk_sid = to_sdk_session_id(sid)
+        turn = _TurnWrapper(sdk_sid)
         opened = asyncio.Event()
         done = asyncio.Event()
         current_state = {'state': None}
@@ -587,7 +601,7 @@ class MuseSdkAdapter(object):
 
         async def consume():
             try:
-                async for ev in self.session.subscribe_chat(sid, opened=opened):
+                async for ev in self.session.subscribe_chat(sdk_sid, opened=opened):
                     events = turn.feed(ev)
                     handle_events(events)
                     if turn.complete():
@@ -607,7 +621,7 @@ class MuseSdkAdapter(object):
             except asyncio.TimeoutError:
                 pass
             self._emit_status(sid, 'thinking')
-            result = await self.session.send_chat(text, sid)
+            result = await self.session.send_chat(text, sdk_sid)
             ack = self._acknowledge(result)
             if client_msg_id:
                 self.acks[client_msg_id] = ack
@@ -625,7 +639,7 @@ class MuseSdkAdapter(object):
                                code='stream_error')
             text_out = turn.reply_text()
             message_id = turn.reply_message_id() or (ack.get('reply_to_message_id') if isinstance(ack, dict) else None)
-            resolved_sid = turn.session_id_resolved(ack)
+            resolved_sid = sid if sdk_sid is None else (turn.session_id_resolved(ack) or sid)
             reply = {
                 'sessionId': resolved_sid,
                 'messageId': message_id or ('a-' + str(now_ms())),
@@ -671,7 +685,7 @@ class MuseSdkAdapter(object):
         return response
 
     async def subscribe_chat(self, session_id=None, opened=None):
-        async for ev in self.session.subscribe_chat(session_id, opened=opened):
+        async for ev in self.session.subscribe_chat(to_sdk_session_id(session_id), opened=opened):
             yield ev
 
     # ---- side chat / raw request ----

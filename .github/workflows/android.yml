@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'android/**'
+      - 'tools/signing/**'
       - '.github/workflows/android.yml'
   workflow_dispatch:
 
@@ -59,6 +60,30 @@ jobs:
         with:
           gradle-version: '9.9.4'
 
+      - name: Restore signing material
+        working-directory: .
+        env:
+          MUSE_SIGNING_P12_B64: ${{ secrets.MUSE_SIGNING_P12_B64 }}
+          MUSE_SIGNING_PASSWORD: ${{ secrets.MUSE_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MUSE_SIGNING_P12_B64:-}" ] || [ -z "${MUSE_SIGNING_PASSWORD:-}" ]; then
+            echo "::error::Missing secrets MUSE_SIGNING_P12_B64 / MUSE_SIGNING_PASSWORD; refusing to build with debug keystore"
+            exit 1
+          fi
+          umask 077
+          P12="${RUNNER_TEMP}/muse-signing.p12"
+          printf '%s' "${MUSE_SIGNING_P12_B64}" | tr -d '\n\r ' | base64 -d > "${P12}"
+          chmod 600 "${P12}"
+          openssl pkcs12 -in "${P12}" -nocerts -nodes -passin env:MUSE_SIGNING_PASSWORD -out "${RUNNER_TEMP}/key.raw"
+          test -s "${RUNNER_TEMP}/key.raw" || { echo "::error::PKCS12 has no private key"; exit 1; }
+          rm -f "${RUNNER_TEMP}/key.raw"
+          openssl pkcs12 -in "${P12}" -clcerts -nokeys -passin env:MUSE_SIGNING_PASSWORD -out "${RUNNER_TEMP}/cert.raw"
+          openssl x509 -in "${RUNNER_TEMP}/cert.raw" -out "${RUNNER_TEMP}/expected-cert.pem"
+          rm -f "${RUNNER_TEMP}/cert.raw"
+          echo "EXPECTED_CERT=${RUNNER_TEMP}/expected-cert.pem" >> "$GITHUB_ENV"
+          openssl x509 -in "${RUNNER_TEMP}/expected-cert.pem" -noout -subject -fingerprint -sha256
+
       - name: Check toolchain and embedded Python core
         run: |
           java -version
@@ -75,6 +100,12 @@ jobs:
           fi
 
       - name: Run JVM unit tests and assemble debug APK
+        env:
+          MUSE_KEYSTORE_PATH: ${{ runner.temp }}/muse-signing.p12
+          MUSE_KEYSTORE_PASSWORD: ${{ secrets.MUSE_SIGNING_PASSWORD }}
+          MUSE_KEY_ALIAS: museband
+          MUSE_KEY_PASSWORD: ${{ secrets.MUSE_SIGNING_PASSWORD }}
+          REQUIRE_MUSE_SIGNING: '1'
         run: |
           gradle testDebugUnitTest assembleDebug --stacktrace --no-daemon --console=plain
 
@@ -134,6 +165,8 @@ jobs:
               sys.exit(1)
           PY
 
+          python3 ../tools/signing/verify_signing.py --check-apk --apk "${APK}" --cert "${EXPECTED_CERT}"
+
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4
@@ -151,3 +184,18 @@ jobs:
             android/app/build/reports/tests/testDebugUnitTest/
             android/app/build/test-results/testDebugUnitTest/
           if-no-files-found: ignore
+
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: android/app/build/outputs/screenshots/*.png
+          if-no-files-found: warn
+
+      - name: Clean up signing material
+        if: always()
+        working-directory: .
+        run: |
+          rm -f "${RUNNER_TEMP}/muse-signing.p12" "${RUNNER_TEMP}/expected-cert.pem" \
+                "${RUNNER_TEMP}/key.raw" "${RUNNER_TEMP}/cert.raw"

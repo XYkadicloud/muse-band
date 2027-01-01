@@ -1,5 +1,24 @@
 # PROGRESS
 
+> 更新时间：2027-01-01 09:00 UTC（续跑 · 真实 SDK 打包 + BLE 配对 + Miuix UI 重写 + 两端同签名，CI 验证中）
+
+## 本轮续跑状态（2027-01-01）
+
+- [x] 真实 Muse Gadgets SDK 原样 vendor 到 `android/app/src/main/python/musegadget`（48 py + data + LICENSE，Apache-2.0）；新增 `muse_sync/sdk_env.py`、`muse_sync/pairing.py`；`bridge.py` 增配对/token 接口；`sdk_adapter.py` 修正主聊天 `main→None` 与 `MuseTurn` 对齐。
+- [x] Android BLE 外设配对：`bluetooth/BleTransport.kt`、`BluetoothName.kt`、`PairingMessages.kt`；Manifest 补 `BLUETOOTH_ADVERTISE` 等权限；前台服务新增 `ACTION_START_PAIRING/STOP_PAIRING` 与配对状态；MainActivity 恢复适配器名称。
+- [x] 同步器 UI 按 Miuix 规范重写（`ui/SyncScreen.kt`）：Scaffold+TopAppBar 折叠、LazyColumn、SmallTitle+Card、SwitchPreference/BasicComponent/TextField/Button/TabRowWithContour；新增「设备配对」区（BLE 名/配对状态/Token 密文输入/开始停止配对/权限请求）；状态与动作解耦（`SyncScreen(state, actions)` + `SyncActions`）。
+- [x] 两端同签名：`tools/signing/make_dev_signing.sh`、`verify_signing.py`、README、`docs/签名对齐.md`；密钥生成到仓库外 `/root/muse-band/signing` 并上传 GitHub Actions secrets（名称记录在文档，值未入库）；CI 还原签名、校验 RPK/APK 证书一致并清理。
+- [x] Robolectric 无头截图测试 `SyncScreenScreenshotTest.kt`（4 场景：未连接/已连接+批准/配对中/深色），CI 上传 `ui-screenshots`。
+- [ ] CI 构建与截图自查（等待本次推送的 workflow 结果后补填）。
+- [ ] 真机验收（真实互联/同签名互通/BLE 配对/联网往返）仍无法在容器完成，明确标注未验收。
+
+### 本地验证
+
+- Python 单测 93 项全过（66 旧 + 27 新：sdk_env、pairing token/状态、真实 SDK 导入/Service 构造、MuseTurn 对齐、主聊天映射）；Node 43 项全过。
+- 签名脚本本地生成测试 p12/pem 并通过 `verify_signing.py` 正反例自测；两个 workflow YAML 语法校验通过。
+- 容器无 JDK/Android SDK/真机：Kotlin 编译、Robolectric 截图、真实 Actions 构建待 CI 结果。
+
+
 > 更新时间：2027-01-01 06:00 UTC（续跑完成 · Android CI 修复并产出 APK，后端端到端补测与文档收口）
 
 ## 总体状态

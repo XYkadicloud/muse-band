@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.remember
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.museband.app.bluetooth.BluetoothName
 import com.museband.app.ui.SyncApp
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -19,6 +20,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        try {
+            BluetoothName.restoreIfNeeded(this)
+        } catch (_: Throwable) {
+        }
         requestNotificationPermissionIfNeeded()
         setContent {
             val controller = remember { ThemeController(ColorSchemeMode.System) }
